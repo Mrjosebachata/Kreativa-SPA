@@ -11,6 +11,15 @@ const INITIAL_FORM = {
   skillsText: '',
 };
 
+const CONTACT_OPTIONS = [
+  { id: 'github', label: 'GitHub', placeholder: 'https://github.com/tu-usuario' },
+  { id: 'linkedin', label: 'LinkedIn', placeholder: 'https://www.linkedin.com/in/tu-usuario' },
+  { id: 'behance', label: 'Behance', placeholder: 'https://www.behance.net/tu-usuario' },
+  { id: 'dribbble', label: 'Dribbble', placeholder: 'https://dribbble.com/tu-usuario' },
+  { id: 'instagram', label: 'Instagram', placeholder: 'https://instagram.com/tu-usuario' },
+  { id: 'website', label: 'Sitio web', placeholder: 'https://tu-sitio.com' },
+];
+
 function parseList(value, limit) {
   const seen = new Set();
 
@@ -34,6 +43,15 @@ function isValidImage(file) {
   );
 }
 
+function isValidContactUrl(value) {
+  try {
+    const url = new URL(value);
+    return ['http:', 'https:'].includes(url.protocol);
+  } catch {
+    return false;
+  }
+}
+
 function CreativeProfilePage({
   onBack,
   onPublishService,
@@ -55,6 +73,7 @@ function CreativeProfilePage({
   const [portfolioUrls, setPortfolioUrls] = useState([]);
   const [portfolioFiles, setPortfolioFiles] = useState([]);
   const [portfolioPreviews, setPortfolioPreviews] = useState([]);
+  const [contactLinks, setContactLinks] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState(null);
@@ -95,6 +114,7 @@ function CreativeProfilePage({
         setThemeBackground(creativeProfile.themeBackground);
         setOriginalPortfolioUrls(creativeProfile.portfolioUrls);
         setPortfolioUrls(creativeProfile.portfolioUrls);
+        setContactLinks(creativeProfile.contactLinks);
       } catch (loadError) {
         console.error('Error cargando el perfil creativo:', loadError);
         if (isMounted) {
@@ -148,6 +168,16 @@ function CreativeProfilePage({
   const handleChange = (event) => {
     const { name, value } = event.target;
     setForm((current) => ({ ...current, [name]: value }));
+    setError(null);
+    setSuccessMessage(null);
+  };
+
+  const updateContactLink = (id, value) => {
+    setContactLinks((current) => {
+      const next = current.filter((item) => item.platform !== id);
+      if (value.trim()) next.push({ platform: id, url: value.trim() });
+      return next;
+    });
     setError(null);
     setSuccessMessage(null);
   };
@@ -219,6 +249,12 @@ function CreativeProfilePage({
     if (portfolioCount > 6) {
       return 'Puedes guardar hasta 6 imágenes de portafolio.';
     }
+    if (contactLinks.length > 8) {
+      return 'Puedes guardar hasta 8 enlaces de contacto.';
+    }
+    if (contactLinks.some((item) => !isValidContactUrl(item.url))) {
+      return 'Revisa tus enlaces de contacto: deben comenzar con https:// o http://.';
+    }
     return null;
   };
 
@@ -261,6 +297,7 @@ function CreativeProfilePage({
         themeBackground,
         skills,
         portfolioUrls,
+        contactLinks,
         portfolioFiles,
         removedAvatarUrls,
         removedPortfolioUrls,
@@ -282,6 +319,7 @@ function CreativeProfilePage({
       setOriginalPortfolioUrls(savedProfile.portfolioUrls);
       setPortfolioUrls(savedProfile.portfolioUrls);
       setPortfolioFiles([]);
+      setContactLinks(savedProfile.contactLinks);
       await refreshProfile();
       await onProfileSaved?.();
       setSuccessMessage(
@@ -498,6 +536,39 @@ function CreativeProfilePage({
             </FormSection>
 
             <FormSection
+              title="Contactos profesionales"
+              description="Agrega tus enlaces de trabajo para que clientes y colaboradores puedan encontrarte."
+            >
+              <div className="grid gap-4 sm:grid-cols-2">
+                {CONTACT_OPTIONS.map((option) => {
+                  const currentLink = contactLinks.find(
+                    (item) => item.platform === option.id
+                  )?.url ?? '';
+
+                  return (
+                    <label key={option.id} className="block">
+                      <span className="mb-2 flex items-center gap-2 text-sm font-semibold text-warm-900">
+                        <ContactIcon platform={option.id} />
+                        {option.label}
+                      </span>
+                      <input
+                        type="url"
+                        value={currentLink}
+                        onChange={(event) => updateContactLink(option.id, event.target.value)}
+                        placeholder={option.placeholder}
+                        className="form-control"
+                        maxLength={300}
+                      />
+                    </label>
+                  );
+                })}
+              </div>
+              <p className="text-xs text-warm-500">
+                Solo se mostrarán los enlaces que completes. Usa URLs públicas con https://.
+              </p>
+            </FormSection>
+
+            <FormSection
               title="Portafolio"
               description="Agrega hasta 6 trabajos propios en JPG, PNG o WEBP de máximo 10 MB."
             >
@@ -668,6 +739,25 @@ function CreativeProfilePage({
         </form>
       )}
     </main>
+  );
+}
+
+function ContactIcon({ platform }) {
+  const label = CONTACT_OPTIONS.find((item) => item.id === platform)?.label ?? 'Enlace';
+
+  return (
+    <span
+      className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-brand/10 text-brand"
+      title={label}
+      aria-hidden="true"
+    >
+      {platform === 'linkedin' && <span className="text-xs font-black">in</span>}
+      {platform === 'behance' && <span className="text-[10px] font-black">Be</span>}
+      {platform === 'dribbble' && <span className="text-sm">●</span>}
+      {platform === 'instagram' && <span className="text-sm">◎</span>}
+      {platform === 'github' && <span className="text-sm">◉</span>}
+      {platform === 'website' && <span className="text-sm">↗</span>}
+    </span>
   );
 }
 

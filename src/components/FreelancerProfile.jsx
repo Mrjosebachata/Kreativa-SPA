@@ -36,6 +36,28 @@ function HeartIcon({ filled = false }) {
   );
 }
 
+const CONTACT_LABELS = {
+  github: 'GitHub',
+  linkedin: 'LinkedIn',
+  behance: 'Behance',
+  dribbble: 'Dribbble',
+  instagram: 'Instagram',
+  website: 'Sitio web',
+};
+
+function ContactIcon({ platform }) {
+  return (
+    <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-brand/10 text-brand" aria-hidden="true">
+      {platform === 'linkedin' && <span className="text-xs font-black">in</span>}
+      {platform === 'behance' && <span className="text-[10px] font-black">Be</span>}
+      {platform === 'dribbble' && <span>●</span>}
+      {platform === 'instagram' && <span>◎</span>}
+      {platform === 'github' && <span>◉</span>}
+      {platform === 'website' && <span>↗</span>}
+    </span>
+  );
+}
+
 function FreelancerProfile({ gigId, profileId, onBack }) {
   const { user, requireAuth } = useAuth();
   const tabs = PUBLIC_TABS;
@@ -419,8 +441,33 @@ function FreelancerProfile({ gigId, profileId, onBack }) {
                   ))}
                 </div>
 
+                {author.contactLinks?.length > 0 && (
+                  <div className="mt-7 border-t border-gold/40 pt-5">
+                    <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-warm-900">
+                      Contacto profesional
+                    </h3>
+                    <div className="grid gap-2">
+                      {author.contactLinks.map((contact) => {
+                        const label = CONTACT_LABELS[contact.platform] ?? 'Enlace';
+                        return (
+                          <a
+                            key={`${contact.platform}-${contact.url}`}
+                            href={contact.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="flex items-center gap-3 rounded-xl border border-gold/40 px-3 py-2.5 text-sm font-semibold text-warm-800 transition hover:border-brand hover:text-brand"
+                          >
+                            <ContactIcon platform={contact.platform} />
+                            <span className="truncate">{label}</span>
+                          </a>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
                 <p className="mt-6 border-t border-gold/40 pt-5 text-xs text-warm-500">
-                  Los enlaces de contacto aparecerán cuando el perfil tenga redes vinculadas.
+                  Los enlaces de contacto aparecen cuando el perfil tiene redes vinculadas.
                 </p>
               </section>
 
