@@ -21,6 +21,7 @@ function Navbar({
     user,
     profile,
     isAuthenticated,
+    isUnidStudent,
     isAdmin,
     openAuthModal,
     requireAuth,
@@ -42,7 +43,7 @@ function Navbar({
     'Mi cuenta';
   const avatarUrl = profile?.avatar_url;
   const initial = displayName.charAt(0).toUpperCase();
-  const isFreelancer = ['freelancer', 'both'].includes(
+  const isFreelancer = !isUnidStudent && ['freelancer', 'both'].includes(
     profile?.marketplace_role ?? profile?.role
   );
 
@@ -76,6 +77,7 @@ function Navbar({
 
   const handlePublishService = () => {
     setMobileMenu(false);
+    if (isUnidStudent) return;
     requireAuth(
       onPublishService,
       'Inicia sesión para publicar un servicio.'
@@ -85,6 +87,7 @@ function Navbar({
   const handleConfigureProfile = () => {
     setMobileMenu(false);
     setAccountMenuOpen(false);
+    if (isUnidStudent) return;
     requireAuth(
       onConfigureProfile,
       'Inicia sesión para configurar tu perfil creativo.'
@@ -317,7 +320,7 @@ function Navbar({
                     <div className="border-b border-warm-100 px-2 pb-3 pt-1">
                       <AccountSummary />
                     </div>
-                    {isFreelancer && <button
+                    {!isUnidStudent && <button
                       type="button"
                       role="menuitem"
                       onClick={handleConfigureProfile}
@@ -336,7 +339,7 @@ function Navbar({
                           d="M15.232 5.232 18.768 8.768M16.732 3.732a2.5 2.5 0 0 1 3.536 3.536L7.5 20.036 3 21l.964-4.5L16.732 3.732Z"
                         />
                       </svg>
-                      Configurar perfil creativo
+                      {isFreelancer ? 'Configurar perfil creativo' : 'Convertirme en freelancer'}
                     </button>}
                     <button
                       type="button"
@@ -406,7 +409,7 @@ function Navbar({
               </>
             )}
 
-            {isAuthenticated && <button
+            {isAuthenticated && !isUnidStudent && <button
               type="button"
               className="inline-flex transform items-center gap-1.5 rounded-xl bg-brand px-4 py-2 text-sm font-bold text-black shadow-sm transition-all duration-200 hover:bg-brand-dark active:scale-95"
               onClick={handlePublishService}
@@ -490,7 +493,7 @@ function Navbar({
             {isAuthenticated ? (
               <div className="rounded-xl bg-cream-100 p-3">
                 <AccountSummary />
-                <button
+                {!isUnidStudent && <button
                   type="button"
                   onClick={handleConfigureProfile}
                   className="mt-3 flex w-full items-center gap-2 rounded-lg border border-warm-200 bg-warm-50 px-3 py-2 text-left text-sm font-medium text-warm-700"
@@ -508,8 +511,8 @@ function Navbar({
                       d="M15.232 5.232 18.768 8.768M16.732 3.732a2.5 2.5 0 0 1 3.536 3.536L7.5 20.036 3 21l.964-4.5L16.732 3.732Z"
                     />
                   </svg>
-                  Configurar perfil creativo
-                </button>
+                  {isFreelancer ? 'Configurar perfil creativo' : 'Convertirme en freelancer'}
+                </button>}
                 <button
                   type="button"
                   onClick={handleViewProfile}

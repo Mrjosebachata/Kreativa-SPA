@@ -3,6 +3,25 @@
 La SPA ya está preparada para registro, inicio y cierre de sesión con Supabase Auth.
 Para activar el flujo completo falta aplicar la migración de base de datos.
 
+## Acceso institucional de UNID
+
+La sección `/unid` tiene su propio formulario de acceso. Ese formulario valida los
+dominios definidos en `VITE_ALLOWED_EMAIL_DOMAINS`; el inicio de sesión general de
+KREATIVA permanece abierto a cualquier correo.
+
+Para separar las cuentas por rol, ejecuta después de la migración de autenticación:
+
+`supabase/migrations/202611180002_student_unid_role.sql`
+
+La migración agrega `student_unid` a `profiles.account_role`, clasifica cuentas
+existentes con dominio `red.unid.mx` y asigna ese rol automáticamente a nuevos registros.
+Si el dominio institucional es diferente, cambia la condición del dominio en la
+migración y el valor de `VITE_ALLOWED_EMAIL_DOMAINS`.
+
+En un mismo navegador Supabase mantiene una sola sesión. Por eso, cuando un estudiante
+UNID pulsa **Entrar a KREATIVA**, la aplicación cierra su sesión institucional y abre
+el formulario normal para que pueda crear o usar una cuenta con otro correo.
+
 ## 1. Ejecutar la migración
 
 Abre **Supabase → SQL Editor**, copia el contenido de:

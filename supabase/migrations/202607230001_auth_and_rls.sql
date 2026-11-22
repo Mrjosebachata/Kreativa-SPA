@@ -116,7 +116,9 @@ as $function$
   );
 $function$;
 
-create or replace function public.get_my_profile()
+-- Se usa un nombre propio para no reemplazar una función get_my_profile()
+-- que pueda pertenecer a otra parte del proyecto o al equipo.
+create or replace function public.get_my_profile_for_kreativa()
 returns table (
   id uuid,
   email text,
@@ -147,10 +149,10 @@ $function$;
 
 revoke all on function public.handle_new_user() from public;
 revoke all on function public.is_admin() from public;
-revoke all on function public.get_my_profile() from public;
+revoke all on function public.get_my_profile_for_kreativa() from public;
 
 grant execute on function public.is_admin() to authenticated;
-grant execute on function public.get_my_profile() to authenticated;
+grant execute on function public.get_my_profile_for_kreativa() to authenticated;
 
 -- El catálogo solo necesita campos públicos de profiles. Email, teléfono y
 -- account_role se obtienen únicamente mediante get_my_profile().

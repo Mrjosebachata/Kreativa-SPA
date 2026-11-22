@@ -11,8 +11,10 @@ import { supabase } from '../supabaseClient';
 import {
   fetchProfile,
   signInWithEmail,
+  signInWithInstitutionalEmail,
   signOut as signOutApi,
   signUpWithEmail,
+  signUpWithInstitutionalEmail,
 } from './authApi';
 
 const AuthContext = createContext(undefined);
@@ -129,6 +131,7 @@ export function AuthProvider({ children }) {
       isLoading,
       isAuthenticated: Boolean(session?.user),
       isAdmin: profile?.account_role === 'admin',
+      isUnidStudent: profile?.account_role === 'student_unid',
       accountStatus,
       isAccountActive,
       isAuthAvailable: Boolean(supabase),
@@ -141,6 +144,8 @@ export function AuthProvider({ children }) {
       refreshProfile: () => loadProfile(session?.user?.id),
       signUp: signUpWithEmail,
       signIn: signInWithEmail,
+      signUpInstitutional: signUpWithInstitutionalEmail,
+      signInInstitutional: signInWithInstitutionalEmail,
       signOut: signOutApi,
     }),
     [
