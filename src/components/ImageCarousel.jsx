@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
-function ImageCarousel({ images, freelancerName }) {
+function ImageCarousel({ images, freelancerName, variant = 'default' }) {
+  const isUnid = variant === 'unid';
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const goToPrevious = () => {
@@ -26,7 +27,7 @@ function ImageCarousel({ images, freelancerName }) {
 
   return (
     <div
-      className="relative overflow-hidden rounded-2xl border border-gold/40 bg-cream-50"
+      className={`relative overflow-hidden rounded-2xl border bg-cream-50 ${isUnid ? 'border-[#FFC514] bg-[#03002E]' : 'border-gold/40'}`}
       role="region"
       aria-label={`Galería de trabajos de ${freelancerName}`}
       onKeyDown={handleKeyDown}
@@ -42,7 +43,7 @@ function ImageCarousel({ images, freelancerName }) {
         <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-cream-100/70 to-transparent" />
       </div>
 
-      <span className="absolute bottom-4 left-4 rounded-full bg-gold px-3 py-1.5 text-xs font-bold text-cream-100 shadow-lg">
+      <span className={`absolute bottom-4 left-4 rounded-full px-3 py-1.5 text-xs font-bold shadow-lg ${isUnid ? 'bg-[#FFC514] text-[#03002E]' : 'bg-gold text-cream-100'}`}>
         {currentIndex + 1} / {images.length}
       </span>
 
@@ -50,7 +51,7 @@ function ImageCarousel({ images, freelancerName }) {
         type="button"
         onClick={goToPrevious}
         disabled={images.length <= 1}
-        className="absolute left-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-gold bg-gold/90 text-cream-100 transition hover:bg-gold-light disabled:cursor-not-allowed disabled:opacity-50"
+        className={`absolute left-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border transition disabled:cursor-not-allowed disabled:opacity-50 ${isUnid ? 'border-[#FFC514] bg-[#FFC514] text-[#03002E] hover:bg-white hover:text-[#03002E]' : 'border-gold bg-gold/90 text-cream-100 hover:bg-gold-light'}`}
         aria-label="Imagen anterior"
       >
         <svg
@@ -72,7 +73,7 @@ function ImageCarousel({ images, freelancerName }) {
         type="button"
         onClick={goToNext}
         disabled={images.length <= 1}
-        className="absolute right-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-gold bg-gold/90 text-cream-100 transition hover:bg-gold-light disabled:cursor-not-allowed disabled:opacity-50"
+        className={`absolute right-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border transition disabled:cursor-not-allowed disabled:opacity-50 ${isUnid ? 'border-[#FFC514] bg-[#FFC514] text-[#03002E] hover:bg-white hover:text-[#03002E]' : 'border-gold bg-gold/90 text-cream-100 hover:bg-gold-light'}`}
         aria-label="Imagen siguiente"
       >
         <svg
@@ -99,8 +100,8 @@ function ImageCarousel({ images, freelancerName }) {
               onClick={() => goToSlide(index)}
               className={`h-2 rounded-full transition-all duration-300 ${
                 index === currentIndex
-                  ? 'w-8 bg-gold'
-                  : 'w-2 bg-gold/50 hover:bg-gold-light'
+                  ? `w-8 ${isUnid ? 'bg-[#FFC514]' : 'bg-gold'}`
+                  : `w-2 ${isUnid ? 'bg-white/70 hover:bg-[#FFC514]' : 'bg-gold/50 hover:bg-gold-light'}`
               }`}
               aria-label={`Ir a imagen ${index + 1}`}
               aria-current={

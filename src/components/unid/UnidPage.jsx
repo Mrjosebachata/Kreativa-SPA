@@ -1,13 +1,16 @@
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import UnidProjectGrid from './UnidProjectGrid';
 import UnidStudentProfile from './UnidStudentProfile';
 import UnidAuthModal from './UnidAuthModal';
 import UnidProfilePage from './UnidProfilePage';
 import UnidProfileSettingsPage from './UnidProfileSettingsPage';
+import UnidProjectForm from './UnidProjectForm';
+import { fetchUnidProjects } from '../../../lib/api/unidProjects';
 import { useAuth } from '../../../lib/auth/AuthContext';
+import { formatCareerName, UNID_ACADEMIC_LEVELS, UNID_CAREERS, UNID_LEVELS } from './unidCatalog';
 
-const projects = [
+const demoProjects = [
   {
     id: 1,
     studentId: 'design-01',
@@ -110,44 +113,38 @@ const projects = [
   },
 ];
 
-const categories = [
-  'Todos',
-  'Diseño Gráfico',
-  'Ilustración',
-  'Fotografía',
-  'Desarrollo Web',
-  'Animación',
-];
-
 const unidHeroSlides = [
   {
-    image: '/unid/unid-harmon-hall.png',
-    alt: 'Estudiantes frente a UNID Harmon Hall',
-    eyebrow: 'Comunidad UNID',
-    title: 'Ideas que se convierten en experiencias.',
+    image: 'https://digitalmedia.talisis.com/unid/foto-experiencia-en-campus.png',
+    alt: 'Estudiantes caminando por las instalaciones de UNID Campus Campeche',
+    eyebrow: 'Comunidad UNID Campeche',
+    title: 'Tu talento encuentra un lugar para crecer.',
     position: 'object-center',
   },
   {
-    image: '/unid/unid-fachada.png',
-    alt: 'Fachada de UNID by Talsis',
-    eyebrow: 'UNID × Kreativa',
-    title: 'Descubre el talento creativo de UNID.',
+    image: 'https://boyance.com.mx/img/proyectos/galeria/boyance-71991a8d.jpg',
+    alt: 'Fachada del campus de la Universidad Interamericana para el Desarrollo en Campeche',
+    eyebrow: 'Campus Campeche',
+    title: 'Un campus para convertir ideas en proyectos.',
     position: 'object-center',
   },
   {
-    image: '/unid/unid-logo.png',
-    alt: 'Logotipo de UNID',
-    eyebrow: 'Portafolios universitarios',
-    title: 'El talento universitario tiene un lugar.',
-    position: 'object-contain',
+    image: 'https://sedeco.campeche.gob.mx/wp-content/uploads/2025/08/4.jpeg',
+    alt: 'Colaboración institucional de UNID en Campeche',
+    eyebrow: 'UNID × Campeche',
+    title: 'Conecta, aprende y crea tu siguiente historia.',
+    position: 'object-center',
   },
 ];
 
 export default function UnidPage() {
   const { isAuthenticated, isUnidStudent, profile, user, openAuthModal, signOut } = useAuth();
   const [query, setQuery] = useState('');
-  const [activeCategory, setActiveCategory] = useState('Todos');
+  const [activeCareer, setActiveCareer] = useState('Todas');
+  const [activeLevel, setActiveLevel] = useState('Todos');
+  const [activeQuarter, setActiveQuarter] = useState('Todos');
   const [selectedProject, setSelectedProject] = useState(null);
+  const [projects, setProjects] = useState(demoProjects);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [heroSlide, setHeroSlide] = useState(0);
   const [authMode, setAuthMode] = useState(null);
@@ -156,6 +153,18 @@ export default function UnidPage() {
     return params.get('view') === 'profile' ? 'view' : null;
   });
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [editingProject, setEditingProject] = useState(null);
+  const careerFiltersRef = useRef(null);
+
+  useEffect(() => {
+    let mounted = true;
+    fetchUnidProjects()
+      .then((data) => {
+        if (mounted && data) setProjects(data);
+      })
+      .catch((error) => console.error('Error cargando proyectos UNID:', error));
+    return () => { mounted = false; };
+  }, []);
 
   const openKreativaLogin = async () => {
     setMobileMenuOpen(false);
@@ -171,7 +180,14 @@ export default function UnidPage() {
   };
 
   const isFiltering =
-    query.trim().length > 0 || activeCategory !== 'Todos';
+    query.trim().length > 0 || activeCareer !== 'Todas' || activeLevel !== 'Todos' || activeQuarter !== 'Todos';
+
+  const scrollCareerFilters = (direction) => {
+    careerFiltersRef.current?.scrollBy({
+      left: direction * 360,
+      behavior: 'smooth',
+    });
+  };
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -297,6 +313,16 @@ export default function UnidPage() {
             {isUnidStudent && (
               <button
                 type="button"
+                onClick={() => { setProfileSection('create-project'); setAccountMenuOpen(false); }}
+                className="hidden rounded-full bg-white px-4 py-2 text-xs font-bold text-[#03002E] shadow-sm transition hover:bg-[#03002E] hover:text-white hover:shadow-md sm:inline-flex sm:text-sm"
+              >
+                Crear proyecto
+              </button>
+            )}
+
+            {isUnidStudent && (
+              <button
+                type="button"
                 onClick={openKreativaLogin}
                 className="hidden rounded-full bg-[#FFC514] px-4 py-2 text-xs font-bold text-[#03002E] transition hover:bg-[#FFD64D] sm:inline-flex sm:text-sm"
               >
@@ -340,6 +366,11 @@ export default function UnidPage() {
               </button>
             )}
             {isUnidStudent && (
+              <button type="button" onClick={() => { setProfileSection('create-project'); setMobileMenuOpen(false); }} className="text-left font-semibold">
+                Crear proyecto
+              </button>
+            )}
+            {isUnidStudent && (
               <button type="button" onClick={() => { setProfileSection('view'); setMobileMenuOpen(false); }} className="text-left font-semibold">
                 Mi perfil UNID
               </button>
@@ -358,13 +389,34 @@ export default function UnidPage() {
         )}
       </header>
 
-      {profileSection === 'settings' && isUnidStudent ? (
+      {profileSection === 'create-project' && isUnidStudent ? (
+        <UnidProjectForm
+          key="create-project"
+          onBack={() => setProfileSection('view')}
+          onCreated={(project) => {
+            setProjects((current) => [project, ...current]);
+            setProfileSection('view');
+          }}
+        />
+      ) : profileSection === 'edit-project' && isUnidStudent && editingProject ? (
+        <UnidProjectForm
+          key={`edit-project-${editingProject.id}`}
+          project={editingProject}
+          onBack={() => { setEditingProject(null); setProfileSection('view'); }}
+          onUpdated={(updatedProject) => {
+            setProjects((current) => current.map((item) => item.id === updatedProject.id ? { ...item, ...updatedProject } : item));
+            setEditingProject(null);
+            setProfileSection('view');
+          }}
+        />
+      ) : profileSection === 'settings' && isUnidStudent ? (
         <UnidProfileSettingsPage onBack={() => setProfileSection('view')} />
       ) : profileSection === 'view' && isUnidStudent ? (
         <UnidProfilePage
           profile={profile}
           user={user}
           projects={projects}
+          onEditProject={(project) => { setEditingProject(project); setProfileSection('edit-project'); }}
           onBack={() => {
             setProfileSection(null);
             window.history.replaceState({}, '', '/unid');
@@ -374,6 +426,7 @@ export default function UnidPage() {
         <UnidStudentProfile
           project={selectedProject}
           projects={projects}
+          onOpenProject={openProject}
           onBack={goHome}
         />
       ) : (
@@ -382,7 +435,7 @@ export default function UnidPage() {
           {!isFiltering && (
             <section
               id="inicio"
-              className="relative isolate overflow-hidden bg-[#03002E] text-left"
+              className="relative isolate min-h-[24rem] overflow-hidden bg-[#03002E] text-left sm:min-h-[27rem] lg:min-h-[31rem]"
             >
               <div className="absolute inset-0 -z-10">
                 {unidHeroSlides.map((slide, index) => (
@@ -390,28 +443,28 @@ export default function UnidPage() {
                     key={slide.image}
                     src={slide.image}
                     alt={slide.alt}
-                    className={`absolute inset-0 h-full w-full transition-opacity duration-700 ${slide.position} ${index === heroSlide ? 'opacity-100' : 'opacity-0'}`}
+                    className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${slide.position} ${index === heroSlide ? 'opacity-100' : 'opacity-0'}`}
                   />
                 ))}
                 <div className="absolute inset-0 bg-[#03002E]/65" />
                 <div className="absolute inset-0 bg-gradient-to-r from-[#03002E]/95 via-[#03002E]/60 to-[#03002E]/25" />
               </div>
 
-              <div className="mx-auto flex min-h-[24rem] max-w-7xl items-end px-4 pb-12 pt-12 sm:min-h-[27rem] sm:px-6 sm:pb-14 sm:pt-14 lg:px-8">
-                <div className="max-w-2xl">
+              <div className="mx-auto flex min-h-[24rem] max-w-7xl items-center justify-center px-4 py-12 text-center sm:min-h-[27rem] sm:px-6 lg:min-h-[31rem] lg:px-8">
+                <div className="max-w-4xl">
                   <p className="mb-4 text-sm font-bold uppercase tracking-[0.22em] text-[#FFC514]">
                     {unidHeroSlides[heroSlide].eyebrow}
                   </p>
-                  <h1 className="max-w-xl text-4xl font-bold leading-tight tracking-tight text-white sm:text-5xl">
+                  <h1 className="mx-auto max-w-4xl text-4xl font-bold leading-tight tracking-tight text-white sm:text-6xl lg:text-7xl">
                     {unidHeroSlides[heroSlide].title}
                   </h1>
-                  <p className="mt-5 max-w-xl text-base leading-relaxed text-[#E4E2F3] sm:text-lg">
+                  <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-[#E4E2F3] sm:text-xl">
                     Explora proyectos, descubre nuevas ideas y conoce el trabajo de los estudiantes de nuestra universidad.
                   </p>
                   <button
                     type="button"
                     onClick={goToProjects}
-                    className="mt-8 inline-flex items-center justify-center rounded-xl bg-[#FFC514] px-6 py-3 text-sm font-bold text-[#03002E] shadow-sm transition hover:bg-[#FFD64D]"
+                    className="mt-9 inline-flex items-center justify-center rounded-xl bg-[#FFC514] px-7 py-4 text-base font-bold text-[#03002E] shadow-sm transition hover:bg-[#FFD64D]"
                   >
                     Explorar portafolios
                     <span className="ml-2">→</span>
@@ -465,31 +518,84 @@ export default function UnidPage() {
                 />
               </div>
 
-              <div
-                className="hide-scrollbar flex items-center gap-2 overflow-x-auto"
-                role="group"
-                aria-label="Filtrar proyectos por categoría"
-              >
-                {categories.map((category) => {
-                  const active = activeCategory === category;
+              <div className="mt-4 grid min-w-0 grid-cols-[40px_minmax(0,1fr)_40px] items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => scrollCareerFilters(-1)}
+                    aria-label="Ver carreras anteriores"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-[#03002E]/10 bg-white text-lg font-bold text-[#03002E] shadow-md transition hover:bg-[#FFF1B8]"
+                  >
+                    ‹
+                  </button>
 
-                  return (
-                    <button
-                      key={category}
-                      type="button"
-                      onClick={() => setActiveCategory(category)}
-                      aria-pressed={active}
-                      className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-all duration-200 active:scale-95 ${
-                        active
-                          ? 'bg-[#03002E] text-white shadow-sm'
-                          : 'bg-[#EEEEF5] text-[#55536A] hover:bg-[#E2E2EE]'
-                      }`}
-                    >
-                      {category}
-                    </button>
-                  );
-                })}
-              </div>
+                  <div
+                    ref={careerFiltersRef}
+                    className="hide-scrollbar flex min-w-0 items-center gap-2 overflow-x-auto px-1 py-1"
+                    role="group"
+                    aria-label="Filtrar proyectos por carrera"
+                  >
+                  {['Todas', ...UNID_CAREERS].map((career) => {
+                    const active = activeCareer === career;
+
+                    return (
+                      <button
+                        key={career}
+                        type="button"
+                        onClick={() => setActiveCareer(career)}
+                        aria-pressed={active}
+                        className={`shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-xs font-semibold transition-all active:scale-95 sm:text-sm ${active ? 'border-[#C49A00] bg-[#C49A00] text-white shadow-sm' : 'border-transparent bg-white text-[#55536A] hover:border-[#C49A00]/30 hover:bg-[#FFF1B8]'}`}
+                      >
+                        {formatCareerName(career)}
+                      </button>
+                    );
+                  })}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => scrollCareerFilters(1)}
+                    aria-label="Ver más carreras"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-[#03002E]/10 bg-white text-lg font-bold text-[#03002E] shadow-md transition hover:bg-[#FFF1B8]"
+                  >
+                    ›
+                  </button>
+                </div>
+
+              {activeCareer !== 'Todas' ? (
+                <div className="mt-3">
+                  <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
+                    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2" role="group" aria-label="Filtrar por nivel académico">
+                      <span className="mr-1 text-xs font-bold text-[#03002E]">Nivel</span>
+                      {['Todos', ...UNID_LEVELS].map((level) => (
+                        <button
+                          key={level}
+                          type="button"
+                          onClick={() => setActiveLevel(level)}
+                          aria-pressed={activeLevel === level}
+                          className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${activeLevel === level ? 'bg-[#03002E] text-white' : 'bg-[#F8F4EF] text-[#55536A] hover:bg-[#FFF1B8]'}`}
+                        >
+                          {level}
+                        </button>
+                      ))}
+                    </div>
+
+                    <label className="flex items-center gap-2 text-xs font-bold text-[#03002E] sm:border-l sm:border-[#03002E]/10 sm:pl-4">
+                      <span className="whitespace-nowrap">Nivel académico</span>
+                      <select
+                        value={activeQuarter}
+                        onChange={(event) => setActiveQuarter(event.target.value)}
+                        aria-label="Filtrar proyectos por cuatrimestre"
+                        className="min-w-0 rounded-xl border border-[#03002E]/15 bg-[#F8F4EF] px-3 py-2 text-xs font-semibold outline-none transition focus:border-[#C49A00] focus:ring-2 focus:ring-[#FFC514]/40"
+                      >
+                        <option value="Todos">Todos</option>
+                        {UNID_ACADEMIC_LEVELS.map((level) => <option key={level} value={level}>{level === 'Maestría' ? level : `${level}º cuatrimestre`}</option>)}
+                      </select>
+                    </label>
+                  </div>
+                </div>
+              ) : (
+                <p className="mt-3 px-1 text-xs text-slate-500">Selecciona una carrera para filtrar también por nivel académico y cuatrimestre.</p>
+              )}
             </div>
           </section>
 
@@ -498,7 +604,9 @@ export default function UnidPage() {
             <UnidProjectGrid
               projects={projects}
               searchQuery={query}
-              activeCategory={activeCategory}
+              activeCareer={activeCareer}
+              activeLevel={activeLevel}
+              activeQuarter={activeQuarter}
               onOpenProject={openProject}
             />
           </section>
@@ -517,12 +625,11 @@ export default function UnidPage() {
             </p>
           </div>
 
-          <a
-            href="/"
-            className="text-xs font-medium text-slate-500 hover:text-[#03002E]"
-          >
-            Regresar a Kreativa →
-          </a>
+          <div className="text-left text-xs text-slate-500 sm:text-right">
+            <p className="font-semibold text-[#03002E]">Asistencia o dudas</p>
+            <p className="mt-1">Teléfono: ____________________</p>
+            <p className="mt-1">Correo: ____________________</p>
+          </div>
         </div>
       </footer>
 

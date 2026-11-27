@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../../lib/auth/AuthContext';
 import { getAllowedEmailDomainsLabel } from '../../../lib/auth/emailPolicy';
 
+const REGULATION_DOCUMENT_URL = '/unid-reglamento-general-alumnos.pdf';
+
 const ERROR_MESSAGES = {
   institutional_email_required: 'Usa tu correo institucional de la UNID.',
   invalid_credentials: 'Correo o contraseña incorrectos.',
@@ -155,10 +157,24 @@ export default function UnidAuthModal({ isOpen, initialMode = 'signin', onClose 
             </label>
 
             {mode === 'signup' && (
-              <label className="flex items-start gap-2 text-xs leading-5 text-slate-600">
-                <input type="checkbox" checked={hasAcceptedLegal} onChange={(event) => setHasAcceptedLegal(event.target.checked)} required className="mt-1 accent-[#03002E]" />
-                Acepto los términos y el aviso de privacidad.
-              </label>
+              <div className="space-y-2">
+                <label className="flex items-start gap-2 text-xs leading-5 text-slate-600">
+                  <input type="checkbox" checked={hasAcceptedLegal} onChange={(event) => setHasAcceptedLegal(event.target.checked)} required className="mt-1 h-4 w-4 flex-shrink-0 accent-[#03002E]" />
+                  <span>
+                    He leído y acepto los{' '}
+                    <a href={REGULATION_DOCUMENT_URL} target="_blank" rel="noreferrer" className="font-semibold text-[#C49A00] underline hover:text-[#03002E]">
+                      términos y condiciones
+                    </a>{' '}
+                    y el{' '}
+                    <a href={REGULATION_DOCUMENT_URL} target="_blank" rel="noreferrer" className="font-semibold text-[#C49A00] underline hover:text-[#03002E]">
+                      aviso de privacidad
+                    </a>.
+                  </span>
+                </label>
+                <a href={REGULATION_DOCUMENT_URL} target="_blank" rel="noreferrer" className="ml-6 inline-flex text-xs font-semibold text-[#C49A00] underline hover:text-[#03002E]">
+                  Consultar reglamento completo
+                </a>
+              </div>
             )}
 
             {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}

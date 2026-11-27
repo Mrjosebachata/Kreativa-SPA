@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { fetchCreativeProfile, saveCreativeProfile } from '../../../lib/api/creativeProfile';
 import { useAuth } from '../../../lib/auth/AuthContext';
+import { formatCareerName, UNID_ACADEMIC_LEVELS, UNID_CAREERS } from './unidCatalog';
 
 export default function UnidProfileSettingsPage({ onBack }) {
   const { user, profile, refreshProfile } = useAuth();
-  const [form, setForm] = useState({ publicName: '', fullBio: '', skillsText: '' });
+  const draftKey = user?.id ? `unid-profile-draft:${user.id}` : null;
+  const [form, setForm] = useState({ publicName: '', fullBio: '', skillsText: '', unidCareer: '', unidQuarter: '' });
   const [creativeProfile, setCreativeProfile] = useState(null);
   const [avatarFile, setAvatarFile] = useState(null);
   const [avatarPreview, setAvatarPreview] = useState('');
@@ -20,11 +22,20 @@ export default function UnidProfileSettingsPage({ onBack }) {
       .then((data) => {
         if (!mounted) return;
         setCreativeProfile(data);
-        setForm({
+        const serverForm = {
           publicName: profile?.full_name || user?.user_metadata?.full_name || '',
           fullBio: data.fullBio,
           skillsText: data.skills.join(', '),
-        });
+          unidCareer: profile?.unid_career || '',
+          unidQuarter: profile?.unid_quarter ? String(profile.unid_quarter) : '',
+        };
+        let draft = null;
+        try {
+          draft = draftKey ? JSON.parse(localStorage.getItem(draftKey) || 'null') : null;
+        } catch (storageError) {
+          console.warn('No se pudo recuperar el borrador del perfil UNID:', storageError);
+        }
+        setForm(draft ? { ...serverForm, ...draft } : serverForm);
         setAvatarPreview(data.avatarUrl);
       })
       .catch((loadError) => {
@@ -35,6 +46,20 @@ export default function UnidProfileSettingsPage({ onBack }) {
 
     return () => { mounted = false; };
   }, [profile?.full_name, user]);
+
+  const updateForm = (field, value) => {
+    setForm((current) => {
+      const next = { ...current, [field]: value };
+      if (draftKey) {
+        try {
+          localStorage.setItem(draftKey, JSON.stringify(next));
+        } catch (storageError) {
+          console.warn('No se pudo guardar el borrador del perfil UNID:', storageError);
+        }
+      }
+      return next;
+    });
+  };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -52,6 +77,8 @@ export default function UnidProfileSettingsPage({ onBack }) {
       const saved = await saveCreativeProfile({
         publicName: form.publicName,
         fullBio: form.fullBio,
+        unidCareer: form.unidCareer,
+        unidQuarter: form.unidQuarter,
         avatarUrl: creativeProfile?.avatarUrl || '',
         avatarFile,
         bannerUrl: creativeProfile?.bannerUrl || '',
@@ -64,6 +91,7 @@ export default function UnidProfileSettingsPage({ onBack }) {
       });
 
       setCreativeProfile((current) => ({ ...current, ...saved }));
+      if (draftKey) localStorage.removeItem(draftKey);
       setAvatarFile(null);
       setAvatarPreview(saved.avatarUrl || '');
       await refreshProfile();
@@ -92,15 +120,31 @@ export default function UnidProfileSettingsPage({ onBack }) {
           <form onSubmit={handleSubmit} className="mt-8 space-y-6">
             <label className="block text-sm font-semibold text-[#03002E]">
               Nombre público
-              <input value={form.publicName} onChange={(event) => setForm({ ...form, publicName: event.target.value })} required maxLength={100} className="mt-2 w-full rounded-xl border border-[#03002E]/15 bg-[#F8F4EF] px-4 py-3 font-normal outline-none focus:border-[#03002E] focus:ring-2 focus:ring-[#FFC514]/40" />
+              <input value={form.publicName} onChange={(event) => updateForm('publicName', event.target.value)} required maxLength={100} className="mt-2 w-full rounded-xl border border-[#03002E]/15 bg-[#F8F4EF] px-4 py-3 font-normal outline-none focus:border-[#03002E] focus:ring-2 focus:ring-[#FFC514]/40" />
             </label>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <label className="block text-sm font-semibold text-[#03002E]">
+                Carrera
+                <select required value={form.unidCareer} onChange={(event) => updateForm('unidCareer', event.target.value)} className="mt-2 w-full rounded-xl border border-[#03002E]/15 bg-[#F8F4EF] px-4 py-3 font-normal outline-none focus:border-[#03002E] focus:ring-2 focus:ring-[#FFC514]/40">
+                  <option value="">Selecciona tu carrera</option>
+                  {UNID_CAREERS.map((career) => <option key={career} value={career}>{formatCareerName(career)}</option>)}
+                </select>
+              </label>
+              <label className="block text-sm font-semibold text-[#03002E]">
+                Nivel académico
+                <select required value={form.unidQuarter} onChange={(event) => updateForm('unidQuarter', event.target.value)} className="mt-2 w-full rounded-xl border border-[#03002E]/15 bg-[#F8F4EF] px-4 py-3 font-normal outline-none focus:border-[#03002E] focus:ring-2 focus:ring-[#FFC514]/40">
+                  <option value="">Selecciona tu nivel académico</option>
+                  {UNID_ACADEMIC_LEVELS.map((level) => <option key={level} value={level}>{level === 'Maestría' ? level : `${level}º cuatrimestre`}</option>)}
+                </select>
+              </label>
+            </div>
             <label className="block text-sm font-semibold text-[#03002E]">
               Acerca de ti
-              <textarea value={form.fullBio} onChange={(event) => setForm({ ...form, fullBio: event.target.value })} required minLength={40} maxLength={1200} rows={7} className="mt-2 w-full resize-y rounded-xl border border-[#03002E]/15 bg-[#F8F4EF] px-4 py-3 font-normal outline-none focus:border-[#03002E] focus:ring-2 focus:ring-[#FFC514]/40" />
+              <textarea value={form.fullBio} onChange={(event) => updateForm('fullBio', event.target.value)} required minLength={40} maxLength={1200} rows={7} className="mt-2 w-full resize-y rounded-xl border border-[#03002E]/15 bg-[#F8F4EF] px-4 py-3 font-normal outline-none focus:border-[#03002E] focus:ring-2 focus:ring-[#FFC514]/40" />
             </label>
             <label className="block text-sm font-semibold text-[#03002E]">
               Habilidades
-              <input value={form.skillsText} onChange={(event) => setForm({ ...form, skillsText: event.target.value })} required placeholder="Branding, Ilustración, UI / UX" className="mt-2 w-full rounded-xl border border-[#03002E]/15 bg-[#F8F4EF] px-4 py-3 font-normal outline-none focus:border-[#03002E] focus:ring-2 focus:ring-[#FFC514]/40" />
+              <input value={form.skillsText} onChange={(event) => updateForm('skillsText', event.target.value)} required placeholder="Branding, Ilustración, UI / UX" className="mt-2 w-full rounded-xl border border-[#03002E]/15 bg-[#F8F4EF] px-4 py-3 font-normal outline-none focus:border-[#03002E] focus:ring-2 focus:ring-[#FFC514]/40" />
               <span className="mt-1 block text-xs font-normal text-slate-500">Sepáralas con comas.</span>
             </label>
             <label className="block text-sm font-semibold text-[#03002E]">

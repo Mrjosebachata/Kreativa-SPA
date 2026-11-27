@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { fetchCreativeProfile } from '../../../lib/api/creativeProfile';
 
-export default function UnidProfilePage({ profile, user, projects, onBack }) {
+export default function UnidProfilePage({ profile, user, projects, onBack, onEditProject }) {
   const displayName = profile?.full_name || user?.user_metadata?.full_name || 'Estudiante UNID';
   const initial = displayName.charAt(0).toUpperCase();
   const [creativeProfile, setCreativeProfile] = useState(null);
@@ -17,12 +17,18 @@ export default function UnidProfilePage({ profile, user, projects, onBack }) {
     return () => { mounted = false; };
   }, [user?.id]);
 
-  const bannerUrl = creativeProfile?.bannerUrl || '/unid/unid-harmon-hall.png';
   const avatarUrl = creativeProfile?.avatarUrl || profile?.avatar_url;
   const skills = creativeProfile?.skills || [];
   const contactLinks = creativeProfile?.contactLinks || [];
   const portfolioUrls = creativeProfile?.portfolioUrls || [];
-  const studentProjects = projects.filter((project) => project.author?.toLowerCase().includes(displayName.toLowerCase()));
+  const studentProjects = projects.filter((project) =>
+    project.studentId === user?.id || project.author?.toLowerCase().includes(displayName.toLowerCase())
+  );
+  const statusClass = (status) => ({
+    'En proceso': 'bg-blue-100 text-blue-700',
+    Implementando: 'bg-[#FFF1B8] text-[#927000]',
+    Completado: 'bg-green-100 text-green-700',
+  }[status] || 'bg-blue-100 text-blue-700');
 
   return (
     <main className="min-h-screen bg-[#F8F4EF] pb-20 text-[#03002E]">
@@ -30,15 +36,20 @@ export default function UnidProfilePage({ profile, user, projects, onBack }) {
         <button type="button" onClick={onBack} className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-[#C49A00] hover:text-[#03002E]">← Volver al espacio UNID</button>
 
         <section className="relative overflow-visible">
-          <img src={bannerUrl} alt="Banner del perfil UNID" className="h-64 w-full rounded-[2rem] object-cover shadow-lg sm:h-80" />
-          <div className="absolute inset-0 rounded-[2rem] bg-gradient-to-t from-[#03002E]/80 via-transparent to-transparent" />
+          <div className="relative h-64 w-full overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#03002E] via-[#17114F] to-[#C49A00] shadow-lg sm:h-80" aria-label="Banner institucional de UNID">
+            <div className="absolute -right-20 -top-28 h-80 w-80 rounded-full bg-[#FFC514]/20 blur-2xl" />
+            <div className="absolute -bottom-40 left-1/3 h-80 w-80 rounded-full bg-white/10 blur-3xl" />
+            <div className="absolute inset-0 bg-[linear-gradient(120deg,transparent_0%,rgba(255,197,20,0.12)_48%,transparent_49%)]" />
+            <div className="absolute right-4 top-1/2 -translate-y-1/2 rounded-2xl bg-white/95 px-3 py-2 shadow-xl sm:right-8 sm:px-5 sm:py-3">
+              <img src="/unid/unid-logo.png" alt="UNID" className="h-12 w-auto object-contain sm:h-20" />
+            </div>
+          </div>
           <div className="relative -mt-16 flex flex-col gap-5 px-6 sm:-mt-20 sm:flex-row sm:items-end sm:px-12">
             {avatarUrl ? <img src={avatarUrl} alt={`Foto de ${displayName}`} className="h-32 w-32 rounded-3xl border-4 border-[#F8F4EF] object-cover shadow-xl sm:h-40 sm:w-40" /> : <div className="flex h-32 w-32 items-center justify-center rounded-3xl border-4 border-[#F8F4EF] bg-[#FFC514] text-6xl font-bold text-[#03002E] shadow-xl sm:h-40 sm:w-40">{initial}</div>}
             <div className="min-w-0 flex-1 pb-2">
               <h1 className="truncate text-4xl font-bold text-[#03002E] sm:text-5xl">{displayName}</h1>
               <p className="mt-1 text-lg font-semibold text-[#C49A00]">Estudiante UNID</p>
             </div>
-            <button type="button" className="mb-3 flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#C49A00] text-2xl text-[#C49A00] transition hover:bg-[#FFC514]/20" aria-label="Guardar perfil">♡</button>
           </div>
         </section>
 
@@ -71,7 +82,7 @@ export default function UnidProfilePage({ profile, user, projects, onBack }) {
         ) : (
           <section className="mt-8 rounded-3xl bg-[#03002E] p-7 text-[#F8F4EF] shadow-lg sm:p-9">
             <h2 className="text-3xl font-bold">Proyectos UNID</h2>
-            {studentProjects.length ? <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{studentProjects.map((project) => <article key={project.id} className="overflow-hidden rounded-2xl border border-[#FFC514]/50"><img src={project.image} alt={project.title} className="aspect-[4/3] w-full object-cover" /><div className="p-4"><p className="text-xs font-bold uppercase tracking-wide text-[#FFC514]">{project.category}</p><h3 className="mt-2 font-bold">{project.title}</h3></div></article>)}</div> : <p className="mt-8 rounded-2xl border border-[#FFC514]/50 p-8 text-center text-[#B8B5C8]">Este estudiante todavía no ha publicado proyectos.</p>}
+            {studentProjects.length ? <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{studentProjects.map((project) => <article key={project.id} className="overflow-hidden rounded-2xl border border-[#FFC514]/50"><img src={project.image} alt={project.title} className="aspect-[4/3] w-full object-cover" /><div className="p-4"><p className="text-xs font-bold uppercase tracking-wide text-[#FFC514]">{project.category}</p><span className={`mt-2 inline-flex rounded-full px-2 py-1 text-[11px] font-bold ${statusClass(project.status)}`}>{project.status || 'En proceso'}</span><h3 className="mt-2 font-bold">{project.title}</h3><p className="mt-2 text-sm leading-6 text-[#D8D5E7]">{project.description}</p><div className="mt-4 flex flex-wrap items-center gap-3">{project.projectUrl && <a href={project.projectUrl} target="_blank" rel="noreferrer" className="text-sm font-bold text-[#FFC514] hover:underline">Ver proyecto ↗</a>}<button type="button" onClick={() => onEditProject?.(project)} className="rounded-full bg-[#FFC514] px-3 py-1.5 text-xs font-bold text-[#03002E] transition hover:bg-[#FFD64D]">Editar</button></div></div></article>)}</div> : <p className="mt-8 rounded-2xl border border-[#FFC514]/50 p-8 text-center text-[#B8B5C8]">Este estudiante todavía no ha publicado proyectos.</p>}
           </section>
         )}
       </div>
