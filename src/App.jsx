@@ -45,6 +45,7 @@ function App({ requestedGig }) {
     profile,
     isLoading: isAuthLoading,
     openAuthModal,
+    isUnidStudent,
   } = useAuth();
   const userId = user?.id;
 
@@ -254,6 +255,7 @@ function App({ requestedGig }) {
   };
 
   const handleOpenPublishing = () => {
+    if (isUnidStudent) return;
     if (!isAuthenticated || !userId) {
       openAuthModal('Inicia sesión para publicar un servicio.');
       return;
@@ -290,6 +292,7 @@ function App({ requestedGig }) {
   };
 
   const handleOpenCreativeProfile = (returnView = 'grid') => {
+    if (isUnidStudent) return;
     if (!isAuthenticated || !userId) {
       openAuthModal('Inicia sesión para configurar tu perfil creativo.');
       return;
@@ -303,6 +306,11 @@ function App({ requestedGig }) {
   const handleOpenOwnProfile = () => {
     if (!isAuthenticated || !userId) {
       openAuthModal('Inicia sesión para ver tu perfil creativo.');
+      return;
+    }
+
+    if (isUnidStudent) {
+      window.location.href = '/unid?view=profile';
       return;
     }
 
@@ -326,6 +334,7 @@ function App({ requestedGig }) {
 
   const handleOpenDashboard = () => {
     const marketplaceRole = profile?.marketplace_role ?? profile?.role;
+    if (isUnidStudent) return;
     if (!isAuthenticated || !userId) {
       openAuthModal('Inicia sesión para abrir tu tablero.');
       return;

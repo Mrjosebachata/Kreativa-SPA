@@ -265,7 +265,7 @@ input[type='search']::-webkit-search-decoration {
 
 .masonry-grid {
   columns: 1;
-  column-gap: 1rem; /* gap-4 */
+  column-gap: 1.125rem;
 }
 
 @media (min-width: 640px)  { .masonry-grid { columns: 2; } }
@@ -276,7 +276,7 @@ input[type='search']::-webkit-search-decoration {
 /* Evita que una tarjeta se "parta" entre dos columnas */
 .masonry-item {
   break-inside: avoid;
-  margin-bottom: 1rem; /* gap-4 */
+  margin-bottom: 1.125rem;
   /* 
    * `display: inline-block` es necesario para que
    * `break-inside: avoid` funcione correctamente en todos los navegadores.

@@ -5,16 +5,21 @@ import UnidProjectCard from './UnidProjectCard';
 export default function UnidProjectGrid({
   projects,
   searchQuery,
-  activeCategory,
+  activeCareer,
+  activeLevel,
+  activeQuarter,
   onOpenProject,
 }) {
   const filteredProjects = useMemo(() => {
     const query = searchQuery.trim().toLocaleLowerCase('es');
 
     return projects.filter((project) => {
-      const matchesCategory =
-        activeCategory === 'Todos' ||
-        project.category === activeCategory;
+      const matchesCareer =
+        activeCareer === 'Todas' || project.career === activeCareer;
+      const matchesLevel =
+        activeLevel === 'Todos' || (project.career || '').startsWith(`${activeLevel} en`);
+      const matchesQuarter =
+        activeQuarter === 'Todos' || String(project.quarter) === String(activeQuarter);
 
       const searchable = [
         project.title,
@@ -26,9 +31,9 @@ export default function UnidProjectGrid({
         .join(' ')
         .toLocaleLowerCase('es');
 
-      return matchesCategory && searchable.includes(query);
+      return matchesCareer && matchesLevel && matchesQuarter && searchable.includes(query);
     });
-  }, [projects, searchQuery, activeCategory]);
+  }, [projects, searchQuery, activeCareer, activeLevel, activeQuarter]);
 
   return (
     <section aria-label="Proyectos universitarios">
@@ -50,8 +55,8 @@ export default function UnidProjectGrid({
         </div>
       ) : (
         <div className="masonry-grid">
-          {filteredProjects.map((project) => (
-            <div key={project.id} className="masonry-item">
+          {filteredProjects.map((project, index) => (
+            <div key={project.id} className="masonry-item animate-fade-in" style={{ animationDelay: `${Math.min(index * 60, 600)}ms` }}>
               <UnidProjectCard
                 project={project}
                 onOpen={onOpenProject}

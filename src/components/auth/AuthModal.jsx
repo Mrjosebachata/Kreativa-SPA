@@ -4,6 +4,8 @@ import { useAuth } from '../../../lib/auth/AuthContext';
 const REGULATION_DOCUMENT_URL = '/unid-reglamento-general-alumnos.pdf';
 
 const ERROR_MESSAGES = {
+  institutional_signup_in_unid_only:
+    'Los correos institucionales deben registrarse desde el apartado UNID.',
   invalid_credentials: 'Correo o contraseña incorrectos.',
   user_already_exists: 'Ya existe una cuenta con ese correo.',
   email_exists: 'Ya existe una cuenta con ese correo.',
@@ -269,6 +271,11 @@ function AuthModal() {
                 placeholder="tu@correo.com"
                 className="w-full rounded-xl border border-gold/50 bg-cream-100 px-4 py-3 text-sm text-warm-900 outline-none transition placeholder:text-warm-400 focus:border-gold focus:ring-2 focus:ring-gold/20"
               />
+              {mode === 'signup' && (
+                <p className="mt-1.5 text-xs text-warm-500">
+                  Si tienes correo institucional UNID, regístrate desde el apartado UNID.
+                </p>
+              )}
             </div>
 
             <div>
