@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { fetchCreativeProfile } from '../../../lib/api/creativeProfile';
 
-export default function UnidProfilePage({ profile, user, projects, onBack, onEditProject }) {
+export default function UnidProfilePage({ profile, user, projects, onBack, onEditProject, allowProjectEditing = true }) {
   const displayName = profile?.full_name || user?.user_metadata?.full_name || 'Estudiante UNID';
   const initial = displayName.charAt(0).toUpperCase();
   const [creativeProfile, setCreativeProfile] = useState(null);
@@ -82,7 +82,7 @@ export default function UnidProfilePage({ profile, user, projects, onBack, onEdi
         ) : (
           <section className="mt-8 rounded-3xl bg-[#03002E] p-7 text-[#F8F4EF] shadow-lg sm:p-9">
             <h2 className="text-3xl font-bold">Proyectos UNID</h2>
-            {studentProjects.length ? <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{studentProjects.map((project) => <article key={project.id} className="overflow-hidden rounded-2xl border border-[#FFC514]/50"><img src={project.image} alt={project.title} className="aspect-[4/3] w-full object-cover" /><div className="p-4"><p className="text-xs font-bold uppercase tracking-wide text-[#FFC514]">{project.category}</p><span className={`mt-2 inline-flex rounded-full px-2 py-1 text-[11px] font-bold ${statusClass(project.status)}`}>{project.status || 'En proceso'}</span><h3 className="mt-2 font-bold">{project.title}</h3><p className="mt-2 text-sm leading-6 text-[#D8D5E7]">{project.description}</p><div className="mt-4 flex flex-wrap items-center gap-3">{project.projectUrl && <a href={project.projectUrl} target="_blank" rel="noreferrer" className="text-sm font-bold text-[#FFC514] hover:underline">Ver proyecto ↗</a>}<button type="button" onClick={() => onEditProject?.(project)} className="rounded-full bg-[#FFC514] px-3 py-1.5 text-xs font-bold text-[#03002E] transition hover:bg-[#FFD64D]">Editar</button></div></div></article>)}</div> : <p className="mt-8 rounded-2xl border border-[#FFC514]/50 p-8 text-center text-[#B8B5C8]">Este estudiante todavía no ha publicado proyectos.</p>}
+              {studentProjects.length ? <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{studentProjects.map((project) => <article key={project.id} className="overflow-hidden rounded-2xl border border-[#FFC514]/50"><img src={project.image} alt={project.title} className="aspect-[4/3] w-full object-cover" /><div className="p-4"><p className="text-xs font-bold uppercase tracking-wide text-[#FFC514]">{project.category}</p><span className={`mt-2 inline-flex rounded-full px-2 py-1 text-[11px] font-bold ${statusClass(project.status)}`}>{project.status || 'En proceso'}</span><h3 className="mt-2 font-bold">{project.title}</h3><p className="mt-2 text-sm leading-6 text-[#D8D5E7]">{project.description}</p><div className="mt-4 flex flex-wrap items-center gap-3">{project.projectUrl && <a href={project.projectUrl} target="_blank" rel="noreferrer" className="text-sm font-bold text-[#FFC514] hover:underline">Ver proyecto ↗</a>}{allowProjectEditing && <button type="button" onClick={() => onEditProject?.(project)} className="rounded-full bg-[#FFC514] px-3 py-1.5 text-xs font-bold text-[#03002E] transition hover:bg-[#FFD64D]">Editar</button>}</div></div></article>)}</div> : <p className="mt-8 rounded-2xl border border-[#FFC514]/50 p-8 text-center text-[#B8B5C8]">Este estudiante todavía no ha publicado proyectos.</p>}
           </section>
         )}
       </div>

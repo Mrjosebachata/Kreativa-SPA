@@ -8,7 +8,7 @@ import UnidProfileSettingsPage from './UnidProfileSettingsPage';
 import UnidProjectForm from './UnidProjectForm';
 import { fetchUnidProjects } from '../../../lib/api/unidProjects';
 import { useAuth } from '../../../lib/auth/AuthContext';
-import { formatCareerName, UNID_ACADEMIC_LEVELS, UNID_CAREERS, UNID_LEVELS, UNID_MASTERS_LABEL } from './unidCatalog';
+import { formatCareerName, UNID_ACADEMIC_LEVELS, UNID_CAREERS, UNID_DEMO_MODE, UNID_LEVELS, UNID_MASTERS_LABEL } from './unidCatalog';
 
 const demoProjects = [
   {
@@ -263,13 +263,13 @@ export default function UnidPage() {
                   Iniciar sesión
                 </button>
 
-                <button
+                {!UNID_DEMO_MODE && <button
                   type="button"
                   onClick={() => setAuthMode('signup')}
                   className="hidden rounded-full bg-[#03002E] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#17114F] sm:inline-flex sm:text-sm"
                 >
                   Registrarse
-                </button>
+                </button>}
               </>
             )}
 
@@ -310,7 +310,7 @@ export default function UnidPage() {
               </div>
             )}
 
-            {isUnidStudent && (
+            {isUnidStudent && !UNID_DEMO_MODE && (
               <button
                 type="button"
                 onClick={() => { setProfileSection('create-project'); setAccountMenuOpen(false); }}
@@ -355,9 +355,9 @@ export default function UnidPage() {
                 <button type="button" onClick={() => { setAuthMode('signin'); setMobileMenuOpen(false); }} className="text-left font-semibold">
                   Iniciar sesión
                 </button>
-                <button type="button" onClick={() => { setAuthMode('signup'); setMobileMenuOpen(false); }} className="text-left font-semibold">
+                {!UNID_DEMO_MODE && <button type="button" onClick={() => { setAuthMode('signup'); setMobileMenuOpen(false); }} className="text-left font-semibold">
                   Registrarse
-                </button>
+                </button>}
               </>
             )}
             {isUnidStudent && (
@@ -365,7 +365,7 @@ export default function UnidPage() {
                 Configurar perfil creativo
               </button>
             )}
-            {isUnidStudent && (
+            {isUnidStudent && !UNID_DEMO_MODE && (
               <button type="button" onClick={() => { setProfileSection('create-project'); setMobileMenuOpen(false); }} className="text-left font-semibold">
                 Crear proyecto
               </button>
@@ -389,7 +389,13 @@ export default function UnidPage() {
         )}
       </header>
 
-      {profileSection === 'create-project' && isUnidStudent ? (
+      {UNID_DEMO_MODE && (
+        <div className="border-b border-[#C49A00]/20 bg-[#FFF8DC] px-4 py-2 text-center text-xs font-medium text-[#6D5600]">
+          Versión de demostración: la creación de proyectos y el registro institucional estarán disponibles próximamente.
+        </div>
+      )}
+
+      {profileSection === 'create-project' && isUnidStudent && !UNID_DEMO_MODE ? (
         <UnidProjectForm
           key="create-project"
           onBack={() => setProfileSection('view')}
@@ -398,7 +404,7 @@ export default function UnidPage() {
             setProfileSection('view');
           }}
         />
-      ) : profileSection === 'edit-project' && isUnidStudent && editingProject ? (
+      ) : profileSection === 'edit-project' && isUnidStudent && editingProject && !UNID_DEMO_MODE ? (
         <UnidProjectForm
           key={`edit-project-${editingProject.id}`}
           project={editingProject}
@@ -416,7 +422,8 @@ export default function UnidPage() {
           profile={profile}
           user={user}
           projects={projects}
-          onEditProject={(project) => { setEditingProject(project); setProfileSection('edit-project'); }}
+          onEditProject={UNID_DEMO_MODE ? undefined : (project) => { setEditingProject(project); setProfileSection('edit-project'); }}
+          allowProjectEditing={!UNID_DEMO_MODE}
           onBack={() => {
             setProfileSection(null);
             window.history.replaceState({}, '', '/unid');
@@ -638,6 +645,7 @@ export default function UnidPage() {
       <UnidAuthModal
         isOpen={Boolean(authMode)}
         initialMode={authMode ?? 'signin'}
+        allowSignup={!UNID_DEMO_MODE}
         onClose={() => setAuthMode(null)}
       />
     </div>

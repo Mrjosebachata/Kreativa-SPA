@@ -28,4 +28,8 @@ export const UNID_ACADEMIC_LEVELS = UNID_QUARTERS.map(String);
 
 export const UNID_MASTERS_LABEL = 'Maestría';
 
+// Demo pública: mantiene las funciones implementadas, pero bloquea temporalmente
+// las operaciones que requieren validación completa del backend UNID.
+export const UNID_DEMO_MODE = import.meta.env.VITE_UNID_DEMO_MODE !== 'false';
+
 export const formatCareerName = (career = '') => career.replace(/^Licenciatura en\s+/i, '').replace(/^Maestría en\s+/i, '');
