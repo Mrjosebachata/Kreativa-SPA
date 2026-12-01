@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { fetchCreativeProfile } from '../../../lib/api/creativeProfile';
 import UnidStudentPortfolio from './UnidStudentPortfolio';
+import { formatCareerName } from './unidCatalog';
 
 export default function UnidProfilePage({ profile, user, projects, onBack, onEditProject, onCreateProject }) {
   const displayName = profile?.full_name || user?.user_metadata?.full_name || 'Estudiante UNID';
@@ -22,6 +23,8 @@ export default function UnidProfilePage({ profile, user, projects, onBack, onEdi
   const skills = creativeProfile?.skills || [];
   const contactLinks = creativeProfile?.contactLinks || [];
   const portfolioUrls = creativeProfile?.portfolioUrls || [];
+  const career = profile?.unid_career || 'Carrera no especificada';
+  const academicLevel = profile?.unid_quarter ? `${profile.unid_quarter}° cuatrimestre` : 'Nivel académico no especificado';
   const studentProjects = projects.filter((project) =>
     project.studentId === user?.id || project.author?.toLowerCase().includes(displayName.toLowerCase())
   );
@@ -63,6 +66,16 @@ export default function UnidProfilePage({ profile, user, projects, onBack, onEdi
           <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.4fr)]">
             <section className="rounded-3xl bg-[#03002E] p-7 text-[#F8F4EF] shadow-lg sm:p-9">
               <h2 className="text-3xl font-bold">Información</h2>
+              <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                <div className="rounded-2xl bg-white/10 p-4">
+                  <p className="text-xs font-bold uppercase tracking-wide text-[#FFC514]">Carrera</p>
+                  <p className="mt-2 break-words text-base font-semibold text-[#F8F4EF]">{formatCareerName(career)}</p>
+                </div>
+                <div className="rounded-2xl bg-white/10 p-4">
+                  <p className="text-xs font-bold uppercase tracking-wide text-[#FFC514]">Nivel académico</p>
+                  <p className="mt-2 break-words text-base font-semibold text-[#F8F4EF]">{academicLevel}</p>
+                </div>
+              </div>
               <p className="mt-8 whitespace-pre-line text-lg leading-relaxed text-[#E4E2F3]">{creativeProfile?.fullBio || 'Este estudiante todavía no ha agregado una descripción de su perfil.'}</p>
               <div className="mt-10 border-t border-[#FFC514]/30 pt-7">
                 <h3 className="text-lg font-bold uppercase tracking-wide text-[#FFC514]">Habilidades</h3>
@@ -71,7 +84,7 @@ export default function UnidProfilePage({ profile, user, projects, onBack, onEdi
               <div className="mt-10 border-t border-[#FFC514]/30 pt-7">
                 <h3 className="text-lg font-bold uppercase tracking-wide text-[#FFC514]">Contacto y redes</h3>
                 <p className="mt-4 break-words text-sm text-[#E4E2F3]">{user?.email || profile?.email}</p>
-                {contactLinks.length > 0 && <div className="mt-4 space-y-2">{contactLinks.map((link) => <a key={link.platform} href={link.url} target="_blank" rel="noreferrer" className="block text-sm font-semibold text-[#FFC514] hover:underline">{link.platform}</a>)}</div>}
+                {contactLinks.length > 0 && <div className="mt-4 space-y-2">{contactLinks.map((link, index) => <a key={`${link.platform}-${index}`} href={link.url} target="_blank" rel="noreferrer" className="block break-words text-sm font-semibold text-[#FFC514] hover:underline">{link.platform}</a>)}</div>}
               </div>
             </section>
             <section className="rounded-3xl bg-[#03002E] p-7 text-[#F8F4EF] shadow-lg sm:p-9">
