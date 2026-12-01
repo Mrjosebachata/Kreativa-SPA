@@ -90,6 +90,15 @@ function ChatWindow({
           oldestRef.current = { id: ascending[0].id, timestamp: ascending[0].timestamp };
           const latestReady = ascending.filter((item) => item.deliveryState === 'ready').at(-1);
           newestRef.current = latestReady ? { id: latestReady.id, timestamp: latestReady.timestamp } : null;
+          // La lectura del historial no depende de que conecte el canal de Realtime.
+          if (latestReady) {
+            void messagingApi.markConversationRead(conversation.conversationIds ?? conversation.id, currentUserId,
+              latestReady.timestamp).then(() => {
+              if (active) onMessageSent?.(conversation.id);
+            }).catch((error) => {
+              if (active) console.error('Error al marcar el historial como leído:', error);
+            });
+          }
         }
         // Se sincroniza al recibir SUBSCRIBED: cubre la brecha entre SELECT y JOIN.
         unsubscribe = messagingApi.subscribeToMessages(conversation.id, async ({ message_id: messageId }) => {
