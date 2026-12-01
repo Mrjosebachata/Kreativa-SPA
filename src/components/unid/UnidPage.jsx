@@ -6,6 +6,7 @@ import UnidAuthModal from './UnidAuthModal';
 import UnidProfilePage from './UnidProfilePage';
 import UnidProfileSettingsPage from './UnidProfileSettingsPage';
 import UnidProjectForm from './UnidProjectForm';
+import UnidProjectDetail from './UnidProjectDetail';
 import { fetchUnidProjects } from '../../../lib/api/unidProjects';
 import { useAuth } from '../../../lib/auth/AuthContext';
 import { formatCareerName, UNID_ACADEMIC_LEVELS, UNID_CAREERS, UNID_DEMO_MODE, UNID_LEVELS, UNID_MASTERS_LABEL } from './unidCatalog';
@@ -144,6 +145,7 @@ export default function UnidPage() {
   const [activeLevel, setActiveLevel] = useState('Todos');
   const [activeQuarter, setActiveQuarter] = useState('Todos');
   const [selectedProject, setSelectedProject] = useState(null);
+  const [selectedProjectDetail, setSelectedProjectDetail] = useState(null);
   const [projects, setProjects] = useState(demoProjects);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [heroSlide, setHeroSlide] = useState(0);
@@ -191,12 +193,12 @@ export default function UnidPage() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [selectedProject]);
+  }, [selectedProject, selectedProjectDetail]);
 
   useEffect(() => {
     // El carrusel continúa funcionando en la página, pero se congela mientras
     // el usuario interactúa con un formulario o una sección de cuenta.
-    if (isFiltering || authMode || profileSection || selectedProject) {
+    if (isFiltering || authMode || profileSection || selectedProject || selectedProjectDetail) {
       return undefined;
     }
 
@@ -205,15 +207,27 @@ export default function UnidPage() {
     }, 6000);
 
     return () => window.clearInterval(interval);
-  }, [authMode, isFiltering, profileSection, selectedProject]);
+  }, [authMode, isFiltering, profileSection, selectedProject, selectedProjectDetail]);
 
-  const openProject = (project) => {
+  const openProjectDetail = (project) => {
+    setSelectedProjectDetail(project);
+    setSelectedProject(null);
+    setMobileMenuOpen(false);
+  };
+
+  const openStudentProfile = (project) => {
+    setSelectedProjectDetail(null);
     setSelectedProject(project);
     setMobileMenuOpen(false);
   };
 
+  const openProject = (project) => {
+    openStudentProfile(project);
+  };
+
   const goHome = () => {
     setSelectedProject(null);
+    setSelectedProjectDetail(null);
     setMobileMenuOpen(false);
   };
 
@@ -429,6 +443,12 @@ export default function UnidPage() {
             window.history.replaceState({}, '', '/unid');
           }}
         />
+      ) : selectedProjectDetail ? (
+        <UnidProjectDetail
+          project={selectedProjectDetail}
+          onBack={goHome}
+          onOpenStudent={openStudentProfile}
+        />
       ) : selectedProject ? (
         <UnidStudentProfile
           project={selectedProject}
@@ -573,17 +593,21 @@ export default function UnidPage() {
                   <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
                     <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2" role="group" aria-label="Filtrar por nivel académico">
                       <span className="mr-1 text-xs font-bold text-[#03002E]">Nivel</span>
-                      {['Todos', ...UNID_LEVELS].map((level) => (
-                        <button
-                          key={level}
-                          type="button"
-                          onClick={() => setActiveLevel(level)}
-                          aria-pressed={activeLevel === level}
-                          className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${activeLevel === level ? 'bg-[#03002E] text-white' : 'bg-[#F8F4EF] text-[#55536A] hover:bg-[#FFF1B8]'}`}
-                        >
-                          {level}
-                        </button>
-                      ))}
+                      {['Todos', ...UNID_LEVELS].map((level) => {
+                        const isDisabled = level === UNID_MASTERS_LABEL;
+                        return (
+                          <button
+                            key={level}
+                            type="button"
+                            onClick={() => !isDisabled && setActiveLevel(level)}
+                            disabled={isDisabled}
+                            aria-pressed={activeLevel === level}
+                            className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${isDisabled ? 'cursor-not-allowed bg-[#F1EEE8] text-slate-400' : activeLevel === level ? 'bg-[#03002E] text-white' : 'bg-[#F8F4EF] text-[#55536A] hover:bg-[#FFF1B8]'}`}
+                          >
+                            {isDisabled ? `${level} (próximamente)` : level}
+                          </button>
+                        );
+                      })}
                     </div>
 
                     <label className="flex items-center gap-2 text-xs font-bold text-[#03002E] sm:border-l sm:border-[#03002E]/10 sm:pl-4">
@@ -616,7 +640,7 @@ export default function UnidPage() {
               activeCareer={activeCareer}
               activeLevel={activeLevel}
               activeQuarter={activeQuarter}
-              onOpenProject={openProject}
+              onOpenProject={openProjectDetail}
             />
           </section>
         </main>
