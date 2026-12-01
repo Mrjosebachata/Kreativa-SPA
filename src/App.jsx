@@ -15,7 +15,7 @@ import FavoritesPage from './components/profile/FavoritesPage';
 import PrivateFreelancerDashboard from './components/profile/PrivateFreelancerDashboard';
 import PublishServicePage from './components/publishing/PublishServicePage';
 
-import { fetchCategories } from '../lib/api/categories';
+import { fetchCategories, fetchTags } from '../lib/api/categories';
 import { fetchGigs } from '../lib/api/gigs';
 import { deleteService } from '../lib/api/publishing';
 import { fetchConversations } from '../lib/api/messaging';
@@ -52,6 +52,8 @@ function App({ requestedGig }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchInput, setSearchInput] = useState('');
   const [activeCategory, setActiveCategory] = useState('Todos');
+  const [selectedTags, setSelectedTags] = useState([]);
+  const [sortMode, setSortMode] = useState('relevance');
   const [selectedGigId, setSelectedGigId] = useState(null);
   const [selectedProfileId, setSelectedProfileId] = useState(null);
   const [profileInitialTab, setProfileInitialTab] = useState('about');
@@ -63,6 +65,7 @@ function App({ requestedGig }) {
 
   const [gigs, setGigs] = useState([]);
   const [categories, setCategories] = useState(['Todos']);
+  const [tags, setTags] = useState([]);
   const [conversations, setConversations] = useState([]);
   const [messagingConversationId, setMessagingConversationId] = useState(null);
   const [notifications, setNotifications] = useState([]);
@@ -74,13 +77,15 @@ function App({ requestedGig }) {
       if (showLoading) setIsLoadingCatalog(true);
       setLoadError(null);
 
-      const [gigsData, categoriesData] = await Promise.all([
+      const [gigsData, categoriesData, tagsData] = await Promise.all([
         fetchGigs(),
         fetchCategories(),
+        fetchTags(),
       ]);
 
       setGigs(gigsData);
       setCategories(categoriesData);
+      setTags(tagsData);
     } catch (error) {
       console.error('Error cargando el catálogo:', error);
       const errorDetail = [error?.message, error?.details, error?.hint]
@@ -360,6 +365,8 @@ function App({ requestedGig }) {
     await loadCatalog({ showLoading: false });
     setEditingService(null);
     setActiveCategory('Todos');
+    setSelectedTags([]);
+    setSortMode('relevance');
     setSearchQuery('');
     setSearchInput('');
     setSelectedGigId(null);
@@ -374,6 +381,17 @@ function App({ requestedGig }) {
 
   const handleSearchSubmit = (value = searchInput) => {
     setSearchQuery(value.trim());
+  };
+
+  const handleCategoryChange = (category) => {
+    setActiveCategory(category);
+
+    if (category === 'Todos') {
+      setSelectedTags([]);
+      setSortMode('relevance');
+      setSearchQuery('');
+      setSearchInput('');
+    }
   };
 
   const handleMarkNotificationRead = async (notificationId) => {
@@ -471,6 +489,12 @@ function App({ requestedGig }) {
   };
 
   const showHero = activeCategory === 'Todos';
+  const tagCounts = gigs.reduce((counts, gig) => {
+    (gig.tags ?? []).forEach((tag) => {
+      counts[tag] = (counts[tag] ?? 0) + 1;
+    });
+    return counts;
+  }, {});
   const unreadCount = conversations.reduce(
     (sum, conversation) => sum + (conversation.unreadCount || 0),
     0
@@ -687,7 +711,13 @@ function App({ requestedGig }) {
       <CategoryFilter
         categories={categories}
         activeCategory={activeCategory}
-        onCategoryChange={setActiveCategory}
+        onCategoryChange={handleCategoryChange}
+        tags={tags}
+        tagCounts={tagCounts}
+        selectedTags={selectedTags}
+        onTagsChange={setSelectedTags}
+        sortMode={sortMode}
+        onSortChange={setSortMode}
       />
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-16 sm:px-6 lg:px-8">
         <div id="servicios">
@@ -695,6 +725,8 @@ function App({ requestedGig }) {
             gigs={gigs}
             searchQuery={searchQuery}
             activeCategory={activeCategory}
+            selectedTags={selectedTags}
+            sortMode={sortMode}
             onSelectFreelancer={handleSelectFreelancer}
           />
         </div>
