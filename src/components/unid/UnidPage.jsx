@@ -611,7 +611,7 @@ export default function UnidPage() {
               activeCareer={activeCareer}
               activeLevel={activeLevel}
               activeQuarter={activeQuarter}
-              onOpenProject={openProjectDetail}
+              onOpenProject={openStudentProfile}
             />
           </section>
         </main>
