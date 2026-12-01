@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import UnidProjectGrid from './UnidProjectGrid';
 import UnidStudentProfile from './UnidStudentProfile';
+import UnidProjectDetail from './UnidProjectDetail';
 import UnidAuthModal from './UnidAuthModal';
 import UnidProfilePage from './UnidProfilePage';
 import UnidProfileSettingsPage from './UnidProfileSettingsPage';
@@ -144,6 +145,7 @@ export default function UnidPage() {
   const [activeLevel, setActiveLevel] = useState('Todos');
   const [activeQuarter, setActiveQuarter] = useState('Todos');
   const [selectedProject, setSelectedProject] = useState(null);
+  const [selectedProjectDetail, setSelectedProjectDetail] = useState(null);
   const [projects, setProjects] = useState(demoProjects);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [heroSlide, setHeroSlide] = useState(0);
@@ -191,12 +193,12 @@ export default function UnidPage() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [selectedProject]);
+  }, [selectedProject, selectedProjectDetail]);
 
   useEffect(() => {
     // El carrusel continúa funcionando en la página, pero se congela mientras
     // el usuario interactúa con un formulario o una sección de cuenta.
-    if (isFiltering || authMode || profileSection || selectedProject) {
+    if (isFiltering || authMode || profileSection || selectedProject || selectedProjectDetail) {
       return undefined;
     }
 
@@ -205,15 +207,23 @@ export default function UnidPage() {
     }, 6000);
 
     return () => window.clearInterval(interval);
-  }, [authMode, isFiltering, profileSection, selectedProject]);
+  }, [authMode, isFiltering, profileSection, selectedProject, selectedProjectDetail]);
 
-  const openProject = (project) => {
+  const openProjectDetail = (project) => {
+    setSelectedProjectDetail(project);
+    setSelectedProject(null);
+    setMobileMenuOpen(false);
+  };
+
+  const openStudentProfile = (project) => {
+    setSelectedProjectDetail(null);
     setSelectedProject(project);
     setMobileMenuOpen(false);
   };
 
   const goHome = () => {
     setSelectedProject(null);
+    setSelectedProjectDetail(null);
     setMobileMenuOpen(false);
   };
 
@@ -243,16 +253,6 @@ export default function UnidPage() {
           </div>
 
           <div className="flex items-center gap-2">
-              <button
-              type="button"
-              aria-label="Notificaciones"
-              className="hidden rounded-lg p-2 text-[#03002E] transition hover:bg-[#03002E]/5 sm:inline-flex"
-            >
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" />
-              </svg>
-            </button>
-
             {!isAuthenticated && (
               <>
                 <button
@@ -417,16 +417,23 @@ export default function UnidPage() {
           user={user}
           projects={projects}
           onEditProject={(project) => { setEditingProject(project); setProfileSection('edit-project'); }}
+          onCreateProject={() => setProfileSection('create-project')}
           onBack={() => {
             setProfileSection(null);
             window.history.replaceState({}, '', '/unid');
           }}
         />
+      ) : selectedProjectDetail ? (
+        <UnidProjectDetail
+          project={selectedProjectDetail}
+          onBack={goHome}
+          onOpenStudent={openStudentProfile}
+        />
       ) : selectedProject ? (
         <UnidStudentProfile
           project={selectedProject}
           projects={projects}
-          onOpenProject={openProject}
+          onOpenProject={openProjectDetail}
           onBack={goHome}
         />
       ) : (
@@ -588,7 +595,7 @@ export default function UnidPage() {
                         className="min-w-0 rounded-xl border border-[#03002E]/15 bg-[#F8F4EF] px-3 py-2 text-xs font-semibold outline-none transition focus:border-[#C49A00] focus:ring-2 focus:ring-[#FFC514]/40"
                       >
                         <option value="Todos">Todos</option>
-                        {UNID_ACADEMIC_LEVELS.map((level) => <option key={level} value={level}>{level === 'Maestría' ? level : `${level}º cuatrimestre`}</option>)}
+                        {UNID_ACADEMIC_LEVELS.map((level) => <option key={level} value={level}>{level}º cuatrimestre</option>)}
                       </select>
                     </label>
                   </div>
@@ -607,7 +614,7 @@ export default function UnidPage() {
               activeCareer={activeCareer}
               activeLevel={activeLevel}
               activeQuarter={activeQuarter}
-              onOpenProject={openProject}
+              onOpenProject={openStudentProfile}
             />
           </section>
         </main>
@@ -627,8 +634,8 @@ export default function UnidPage() {
 
           <div className="text-left text-xs text-slate-500 sm:text-right">
             <p className="font-semibold text-[#03002E]">Asistencia o dudas</p>
-            <p className="mt-1">Teléfono: ____________________</p>
-            <p className="mt-1">Correo: ____________________</p>
+            <p className="mt-1">Teléfono: 981 113 6893</p>
+            <p className="mt-1">Correo: </p>
           </div>
         </div>
       </footer>

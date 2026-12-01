@@ -35,6 +35,85 @@
   border-color: var(--profile-primary) !important;
 }
 
+/* La configuración UNID usa su propia paleta institucional, sin cambiar el
+ * formulario creativo general. */
+.unid-profile-form {
+  --unid-navy: #03002e;
+  --unid-blue: #f8f4ef;
+  --unid-blue-border: #c8dced;
+  --unid-yellow: #ffc514;
+  --unid-yellow-soft: #fff4c2;
+  --unid-muted: #60758c;
+  color: var(--unid-navy);
+}
+
+.unid-profile-form .text-warm-900,
+.unid-profile-form .text-warm-800 {
+  color: var(--unid-navy) !important;
+}
+
+.unid-profile-form .text-warm-600,
+.unid-profile-form .text-warm-500,
+.unid-profile-form .text-warm-400 {
+  color: var(--unid-muted) !important;
+}
+
+.unid-profile-form .text-brand,
+.unid-profile-form .text-gold {
+  color: #2f5d8c !important;
+}
+
+.unid-profile-form .bg-cream-50,
+.unid-profile-form .bg-warm-50 {
+  background-color: #ffffff !important;
+}
+
+.unid-profile-form .bg-cream-100 {
+  background-color: var(--unid-blue) !important;
+}
+
+.unid-profile-form .bg-brand,
+.unid-profile-form [class*="bg-brand/"] {
+  background-color: var(--unid-yellow) !important;
+}
+
+.unid-profile-form .border-gold\/40,
+.unid-profile-form .border-gold\/50,
+.unid-profile-form .border-brand\/40,
+.unid-profile-form .border-brand\/50,
+.unid-profile-form [class*="border-gold/"] {
+  border-color: var(--unid-blue-border) !important;
+}
+
+.unid-profile-form .form-control {
+  border-color: var(--unid-blue-border) !important;
+  background-color: #ffffff !important;
+  color: var(--unid-navy) !important;
+}
+
+.unid-profile-form .form-control::placeholder {
+  color: #8aa0b5 !important;
+}
+
+.unid-profile-form .form-control:focus {
+  border-color: #c49a00 !important;
+  box-shadow: 0 0 0 3px rgb(255 197 20 / 25%) !important;
+}
+
+.unid-profile-form [class*="border-dashed"] {
+  border-color: #a9c7df !important;
+  background-color: #f6fbff !important;
+}
+
+.unid-profile-form [class*="bg-brand/10"] {
+  background-color: var(--unid-yellow-soft) !important;
+  color: #927000 !important;
+}
+
+.unid-profile-form .hover\:bg-brand-dark:hover {
+  background-color: #e0ad00 !important;
+}
+
 /* ── Variables Globales ──────────────────────────────────────── */
 :root {
   --font-display: 'Syne', sans-serif;
@@ -90,6 +169,28 @@ input[type='search']::-webkit-search-decoration {
    */
   display: inline-block;
   width: 100%;
+}
+
+/* Galería UNID: columnas equilibradas, con ritmo tipo Pinterest y sin que una
+   imagen demasiado alta desbalancee toda la composición. */
+.unid-masonry-grid {
+  columns: 1;
+  column-gap: 1.25rem;
+}
+
+@media (min-width: 640px) { .unid-masonry-grid { columns: 2; } }
+@media (min-width: 1024px) { .unid-masonry-grid { columns: 3; } }
+@media (min-width: 1280px) { .unid-masonry-grid { columns: 4; } }
+
+.unid-masonry-item {
+  display: inline-block;
+  width: 100%;
+  margin-bottom: 1.25rem;
+  break-inside: avoid;
+}
+
+.unid-project-image {
+  max-height: 30rem;
 }
 
 /* ── Scrollbar personalizado (solo navegadores Webkit/Chrome) ─── */

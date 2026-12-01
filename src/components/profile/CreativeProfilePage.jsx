@@ -4,21 +4,16 @@ import {
   saveCreativeProfile,
 } from '../../../lib/api/creativeProfile';
 import { useAuth } from '../../../lib/auth/AuthContext';
+import { formatCareerName, UNID_ACADEMIC_LEVELS, UNID_CAREERS } from '../unid/unidCatalog';
+import { clearDraft, readDraft, writeDraft } from '../../utils/draftStorage';
 
 const INITIAL_FORM = {
   publicName: '',
   fullBio: '',
   skillsText: '',
+  unidCareer: '',
+  unidQuarter: '',
 };
-
-const CONTACT_OPTIONS = [
-  { id: 'github', label: 'GitHub', placeholder: 'https://github.com/tu-usuario' },
-  { id: 'linkedin', label: 'LinkedIn', placeholder: 'https://www.linkedin.com/in/tu-usuario' },
-  { id: 'behance', label: 'Behance', placeholder: 'https://www.behance.net/tu-usuario' },
-  { id: 'dribbble', label: 'Dribbble', placeholder: 'https://dribbble.com/tu-usuario' },
-  { id: 'instagram', label: 'Instagram', placeholder: 'https://instagram.com/tu-usuario' },
-  { id: 'website', label: 'Sitio web', placeholder: 'https://tu-sitio.com' },
-];
 
 function parseList(value, limit) {
   const seen = new Set();
@@ -56,6 +51,7 @@ function CreativeProfilePage({
   onBack,
   onPublishService,
   onProfileSaved,
+  unidMode = false,
 }) {
   const { user, profile, refreshProfile } = useAuth();
   const [form, setForm] = useState(INITIAL_FORM);
@@ -78,6 +74,7 @@ function CreativeProfilePage({
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState(null);
   const [successMessage, setSuccessMessage] = useState(null);
+  const [isDraftLoaded, setIsDraftLoaded] = useState(false);
 
   const skills = useMemo(
     () => parseList(form.skillsText, 10),
@@ -90,6 +87,7 @@ function CreativeProfilePage({
     user?.email?.split('@')[0] ||
     'Tu perfil';
   const avatarInitial = displayName.charAt(0).toUpperCase();
+  const draftKey = user?.id ? `creative-profile-draft:${unidMode ? 'unid:' : ''}${user.id}` : null;
 
   useEffect(() => {
     let isMounted = true;
@@ -105,6 +103,8 @@ function CreativeProfilePage({
           publicName: displayName,
           fullBio: creativeProfile.fullBio,
           skillsText: creativeProfile.skills.join(', '),
+          unidCareer: profile?.unid_career || '',
+          unidQuarter: profile?.unid_quarter ? String(profile.unid_quarter) : '',
         });
         setOriginalAvatarUrl(creativeProfile.avatarUrl);
         setAvatarUrl(creativeProfile.avatarUrl);
@@ -115,6 +115,14 @@ function CreativeProfilePage({
         setOriginalPortfolioUrls(creativeProfile.portfolioUrls);
         setPortfolioUrls(creativeProfile.portfolioUrls);
         setContactLinks(creativeProfile.contactLinks);
+        const draft = readDraft(draftKey);
+        if (draft?.form) setForm((current) => ({ ...current, ...draft.form }));
+        if (typeof draft?.avatarUrl === 'string') setAvatarUrl(draft.avatarUrl);
+        if (typeof draft?.bannerUrl === 'string') setBannerUrl(draft.bannerUrl);
+        if (typeof draft?.themePrimary === 'string') setThemePrimary(draft.themePrimary);
+        if (typeof draft?.themeBackground === 'string') setThemeBackground(draft.themeBackground);
+        if (Array.isArray(draft?.portfolioUrls)) setPortfolioUrls(draft.portfolioUrls);
+        if (Array.isArray(draft?.contactLinks)) setContactLinks(draft.contactLinks);
       } catch (loadError) {
         console.error('Error cargando el perfil creativo:', loadError);
         if (isMounted) {
@@ -123,13 +131,32 @@ function CreativeProfilePage({
           );
         }
       } finally {
-        if (isMounted) setIsLoading(false);
+        if (isMounted) {
+          setIsLoading(false);
+          setIsDraftLoaded(true);
+        }
       }
     }
 
     void loadProfile();
     return () => { isMounted = false; };
-  }, [user?.id]);
+  }, [draftKey, user?.id]);
+
+  useEffect(() => {
+    if (!isDraftLoaded || isLoading) return;
+    const timeoutId = window.setTimeout(() => {
+      writeDraft(draftKey, {
+        form,
+        avatarUrl,
+        bannerUrl,
+        themePrimary,
+        themeBackground,
+        portfolioUrls,
+        contactLinks,
+      });
+    }, 250);
+    return () => window.clearTimeout(timeoutId);
+  }, [avatarUrl, bannerUrl, contactLinks, draftKey, form, isDraftLoaded, isLoading, portfolioUrls, themeBackground, themePrimary]);
 
   useEffect(() => {
     if (!avatarFile) {
@@ -172,12 +199,23 @@ function CreativeProfilePage({
     setSuccessMessage(null);
   };
 
-  const updateContactLink = (id, value) => {
-    setContactLinks((current) => {
-      const next = current.filter((item) => item.platform !== id);
-      if (value.trim()) next.push({ platform: id, url: value.trim() });
-      return next;
-    });
+  const addContactLink = () => {
+    if (contactLinks.length >= 8) return;
+    setContactLinks((current) => [...current, { platform: '', url: '' }]);
+    setError(null);
+    setSuccessMessage(null);
+  };
+
+  const updateContactLink = (index, field, value) => {
+    setContactLinks((current) => current.map((item, itemIndex) => (
+      itemIndex === index ? { ...item, [field]: value } : item
+    )));
+    setError(null);
+    setSuccessMessage(null);
+  };
+
+  const removeContactLink = (index) => {
+    setContactLinks((current) => current.filter((_, itemIndex) => itemIndex !== index));
     setError(null);
     setSuccessMessage(null);
   };
@@ -246,13 +284,23 @@ function CreativeProfilePage({
     if (skills.length === 0) {
       return 'Agrega al menos una habilidad.';
     }
+    if (unidMode && !form.unidCareer) {
+      return 'Selecciona tu carrera.';
+    }
+    if (unidMode && !form.unidQuarter) {
+      return 'Selecciona tu nivel académico.';
+    }
     if (portfolioCount > 6) {
       return 'Puedes guardar hasta 6 imágenes de portafolio.';
     }
-    if (contactLinks.length > 8) {
+    const completedContactLinks = contactLinks.filter((item) => item.url?.trim());
+    if (completedContactLinks.length > 8) {
       return 'Puedes guardar hasta 8 enlaces de contacto.';
     }
-    if (contactLinks.some((item) => !isValidContactUrl(item.url))) {
+    if (completedContactLinks.some((item) => !item.platform?.trim())) {
+      return 'Escribe el nombre de la red social o plataforma para cada enlace.';
+    }
+    if (completedContactLinks.some((item) => !isValidContactUrl(item.url))) {
       return 'Revisa tus enlaces de contacto: deben comenzar con https:// o http://.';
     }
     return null;
@@ -285,9 +333,14 @@ function CreativeProfilePage({
         originalBannerUrl && (bannerFile || !bannerUrl)
           ? [originalBannerUrl]
           : [];
+      const completedContactLinks = contactLinks
+        .filter((item) => item.url?.trim())
+        .map((item) => ({ platform: item.platform.trim(), url: item.url.trim() }));
       const savedProfile = await saveCreativeProfile({
         publicName: form.publicName,
         fullBio: form.fullBio,
+        unidCareer: form.unidCareer,
+        unidQuarter: form.unidQuarter,
         avatarUrl,
         avatarFile,
         bannerUrl,
@@ -297,7 +350,7 @@ function CreativeProfilePage({
         themeBackground,
         skills,
         portfolioUrls,
-        contactLinks,
+        contactLinks: completedContactLinks,
         portfolioFiles,
         removedAvatarUrls,
         removedPortfolioUrls,
@@ -307,6 +360,8 @@ function CreativeProfilePage({
         publicName: savedProfile.publicName,
         fullBio: savedProfile.fullBio,
         skillsText: savedProfile.skills.join(', '),
+        unidCareer: form.unidCareer,
+        unidQuarter: form.unidQuarter,
       });
       setOriginalAvatarUrl(savedProfile.avatarUrl);
       setAvatarUrl(savedProfile.avatarUrl);
@@ -325,6 +380,7 @@ function CreativeProfilePage({
       setSuccessMessage(
         'Tu perfil creativo quedó guardado y se usará en todos tus servicios.'
       );
+      clearDraft(draftKey);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (saveError) {
       console.error('Error guardando el perfil creativo:', saveError);
@@ -339,7 +395,7 @@ function CreativeProfilePage({
   };
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
+    <main className={`mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 lg:px-8 ${unidMode ? 'unid-profile-form' : ''}`}>
       <button
         type="button"
         onClick={onBack}
@@ -361,12 +417,12 @@ function CreativeProfilePage({
           Configuración
         </p>
         <h1 className="mb-3 text-3xl font-bold text-warm-900 sm:text-4xl">
-          Tu perfil creativo
+          {unidMode ? 'Tu perfil UNID' : 'Tu perfil creativo'}
         </h1>
         <p className="text-warm-600">
-          Completa esta información una sola vez. Tu presentación, habilidades y
-          portafolio aparecerán automáticamente en todos los servicios que
-          publiques.
+          {unidMode
+            ? 'Completa tu información para que otros estudiantes conozcan tu trabajo, tus enlaces y tu portafolio.'
+            : 'Completa esta información una sola vez. Tu presentación, habilidades y portafolio aparecerán automáticamente en todos los servicios que publiques.'}
         </p>
       </div>
 
@@ -401,7 +457,7 @@ function CreativeProfilePage({
           <div className="h-9 w-9 animate-spin rounded-full border-4 border-brand border-t-transparent" />
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="grid gap-8 lg:grid-cols-[1fr_300px]">
+        <form onSubmit={handleSubmit} className={`grid gap-8 ${unidMode ? 'lg:grid-cols-1' : 'lg:grid-cols-[1fr_300px]'}`}>
           <div className="space-y-6">
             <FormSection
               title="Presentación profesional"
@@ -427,6 +483,33 @@ function CreativeProfilePage({
                   Este nombre se mostrará en tu perfil, servicios y conversaciones.
                 </p>
               </Field>
+
+              {unidMode && (
+                <Field label="Información académica" htmlFor="unid-career">
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <select
+                      id="unid-career"
+                      value={form.unidCareer}
+                      onChange={(event) => setForm((current) => ({ ...current, unidCareer: event.target.value }))}
+                      className="form-control"
+                      required
+                    >
+                      <option value="">Selecciona tu carrera</option>
+                      {UNID_CAREERS.map((career) => <option key={career} value={career}>{formatCareerName(career)}</option>)}
+                    </select>
+                    <select
+                      value={form.unidQuarter}
+                      onChange={(event) => setForm((current) => ({ ...current, unidQuarter: event.target.value }))}
+                      className="form-control"
+                      required
+                      aria-label="Nivel académico"
+                    >
+                      <option value="">Nivel académico</option>
+                      {UNID_ACADEMIC_LEVELS.map((level) => <option key={level} value={level}>{level}º cuatrimestre</option>)}
+                    </select>
+                  </div>
+                </Field>
+              )}
 
               <Field label="Foto de perfil" htmlFor="creative-avatar">
                 <input
@@ -539,32 +622,55 @@ function CreativeProfilePage({
               title="Contactos profesionales"
               description="Agrega tus enlaces de trabajo para que clientes y colaboradores puedan encontrarte."
             >
-              <div className="grid gap-4 sm:grid-cols-2">
-                {CONTACT_OPTIONS.map((option) => {
-                  const currentLink = contactLinks.find(
-                    (item) => item.platform === option.id
-                  )?.url ?? '';
+              <div className="flex items-center justify-between gap-4">
+                <p className="text-xs text-warm-500">Agrega hasta 8 enlaces públicos.</p>
+                <button
+                  type="button"
+                  onClick={addContactLink}
+                  disabled={contactLinks.length >= 8}
+                  className="shrink-0 rounded-full px-3 py-2 text-sm font-bold text-brand transition hover:bg-brand/10 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  + Agregar enlace
+                </button>
+              </div>
 
-                  return (
-                    <label key={option.id} className="block">
-                      <span className="mb-2 flex items-center gap-2 text-sm font-semibold text-warm-900">
-                        <ContactIcon platform={option.id} />
-                        {option.label}
-                      </span>
+              <div className="space-y-3">
+                {contactLinks.length > 0 ? contactLinks.map((link, index) => (
+                    <div key={`contact-link-${index}`} className="grid gap-3 rounded-2xl border border-gold/40 bg-cream-100 p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-center">
+                      <input
+                        type="text"
+                        value={link.platform}
+                        onChange={(event) => updateContactLink(index, 'platform', event.target.value)}
+                        placeholder="Instagram, Behance, GitHub..."
+                        maxLength={60}
+                        className="form-control min-w-0"
+                        aria-label="Nombre de la red social o plataforma"
+                      />
                       <input
                         type="url"
-                        value={currentLink}
-                        onChange={(event) => updateContactLink(option.id, event.target.value)}
-                        placeholder={option.placeholder}
+                        value={link.url}
+                        onChange={(event) => updateContactLink(index, 'url', event.target.value)}
+                        placeholder="https://tu-enlace.com"
                         className="form-control"
                         maxLength={300}
                       />
-                    </label>
-                  );
-                })}
+                      <button
+                        type="button"
+                        onClick={() => removeContactLink(index)}
+                        className="flex h-11 w-11 items-center justify-center rounded-xl text-2xl font-bold text-red-500 transition hover:bg-red-50"
+                        aria-label={`Eliminar enlace ${index + 1}`}
+                      >
+                        ×
+                      </button>
+                    </div>
+                )) : (
+                  <div className="rounded-2xl border border-dashed border-gold/50 bg-cream-100 px-4 py-5 text-sm text-warm-500">
+                    Todavía no has agregado enlaces de contacto.
+                  </div>
+                )}
               </div>
               <p className="text-xs text-warm-500">
-                Solo se mostrarán los enlaces que completes. Usa URLs públicas con https://.
+                Solo se guardarán los enlaces que completes. Usa URLs públicas con https://.
               </p>
             </FormSection>
 
@@ -630,7 +736,7 @@ function CreativeProfilePage({
             </FormSection>
           </div>
 
-          <aside className="h-fit space-y-4 lg:sticky lg:top-24">
+          {!unidMode && <aside className="h-fit space-y-4 lg:sticky lg:top-24">
             <div className="rounded-2xl border border-brand/40 bg-cream-50 p-5 shadow-sm">
               <h2 className="mb-1 font-bold text-warm-900">Personalización visual</h2>
               <p className="mb-4 text-sm leading-relaxed text-warm-600">
@@ -735,29 +841,20 @@ function CreativeProfilePage({
                 Publicar un servicio
               </button>
             )}
-          </aside>
+          </aside>}
+
+          {unidMode && (
+            <button
+              type="submit"
+              disabled={isSaving}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3.5 text-sm font-bold text-black transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {isSaving ? 'Guardando...' : 'Guardar perfil UNID'}
+            </button>
+          )}
         </form>
       )}
     </main>
-  );
-}
-
-function ContactIcon({ platform }) {
-  const label = CONTACT_OPTIONS.find((item) => item.id === platform)?.label ?? 'Enlace';
-
-  return (
-    <span
-      className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-brand/10 text-brand"
-      title={label}
-      aria-hidden="true"
-    >
-      {platform === 'linkedin' && <span className="text-xs font-black">in</span>}
-      {platform === 'behance' && <span className="text-[10px] font-black">Be</span>}
-      {platform === 'dribbble' && <span className="text-sm">●</span>}
-      {platform === 'instagram' && <span className="text-sm">◎</span>}
-      {platform === 'github' && <span className="text-sm">◉</span>}
-      {platform === 'website' && <span className="text-sm">↗</span>}
-    </span>
   );
 }
 
