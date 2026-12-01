@@ -273,6 +273,37 @@ input[type='search']::-webkit-search-decoration {
 @media (min-width: 1024px) { .masonry-grid { columns: 4; } }
 @media (min-width: 1280px) { .masonry-grid { columns: 5; } }
 
+/* Galería UNID: cuadrícula explícita para mantener tarjetas e imágenes
+   alineadas sin afectar la galería general de Kreativa. */
+.unid-project-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (min-width: 640px) {
+  .unid-project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1024px) {
+  .unid-project-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1280px) {
+  .unid-project-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.unid-project-grid-item {
+  min-width: 0;
+}
+
+.unid-project-image {
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  object-fit: cover;
+}
+
 /* Evita que una tarjeta se "parta" entre dos columnas */
 .masonry-item {
   break-inside: avoid;

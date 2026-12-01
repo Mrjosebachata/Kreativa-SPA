@@ -93,7 +93,7 @@ export default function UnidStudentProfile({ project, projects, onBack, onOpenPr
           {activeTab === 'projects' && (
             <section>
               <h2 className="mb-5 text-2xl font-bold text-[#03002E]">Proyectos de {student.name}</h2>
-              {studentProjects.length > 0 ? <div className="unid-masonry-grid">{studentProjects.map((item, index) => <div key={item.id} className="unid-masonry-item animate-fade-in" style={{ animationDelay: `${Math.min(index * 60, 600)}ms` }}><UnidProjectCard project={item} onOpen={onOpenProject || (() => {})} /></div>)}</div> : <div className="rounded-2xl bg-white p-12 text-center text-sm text-[#817A74]">Este estudiante todavía no ha publicado proyectos.</div>}
+              {studentProjects.length > 0 ? <div className="unid-project-grid">{studentProjects.map((item, index) => <div key={item.id} className="unid-project-grid-item animate-fade-in" style={{ animationDelay: `${Math.min(index * 60, 600)}ms` }}><UnidProjectCard project={item} onOpen={onOpenProject || (() => {})} /></div>)}</div> : <div className="rounded-2xl bg-white p-12 text-center text-sm text-[#817A74]">Este estudiante todavía no ha publicado proyectos.</div>}
             </section>
           )}
         </section>

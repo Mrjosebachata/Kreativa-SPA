@@ -12,7 +12,7 @@ export default function UnidProjectCard({ project, onOpen }) {
           src={project.image}
           alt={project.title}
           loading="lazy"
-          className="unid-project-image block h-auto max-h-[30rem] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+          className="unid-project-image block transition-transform duration-500 ease-out group-hover:scale-105"
         />
 
         <div className="absolute inset-0 bg-gradient-to-t from-[#03002E]/80 via-[#03002E]/10 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus:opacity-100" />

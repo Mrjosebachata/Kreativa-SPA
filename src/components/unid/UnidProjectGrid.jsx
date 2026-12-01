@@ -54,9 +54,9 @@ export default function UnidProjectGrid({
           </p>
         </div>
       ) : (
-        <div className="unid-masonry-grid">
+        <div className="unid-project-grid">
           {filteredProjects.map((project, index) => (
-            <div key={project.id} className="masonry-item animate-fade-in" style={{ animationDelay: `${Math.min(index * 60, 600)}ms` }}>
+            <div key={project.id} className="unid-project-grid-item animate-fade-in" style={{ animationDelay: `${Math.min(index * 60, 600)}ms` }}>
               <UnidProjectCard
                 project={project}
                 onOpen={onOpenProject}
