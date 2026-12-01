@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import CategoryFilter from './components/CategoryFilter';
 import Footer from './components/Footer';
@@ -18,7 +18,7 @@ import PublishServicePage from './components/publishing/PublishServicePage';
 import { fetchCategories, fetchTags } from '../lib/api/categories';
 import { fetchGigs } from '../lib/api/gigs';
 import { deleteService } from '../lib/api/publishing';
-import { fetchConversations } from '../lib/api/messaging';
+import { fetchConversations, subscribeToInbox } from '../lib/api/messaging';
 import {
   fetchNotifications,
   markAllNotificationsRead,
@@ -36,6 +36,28 @@ const PRIVATE_VIEWS = new Set([
   'favorites',
   'moderation',
 ]);
+
+function commissionsForConversation(conversation) {
+  if (Array.isArray(conversation.commissions)) return conversation.commissions;
+  if (conversation.commissionId == null) return [];
+  return [{
+    id: conversation.commissionId,
+    clientId: conversation.clientId,
+    freelancerId: conversation.freelancerId,
+    status: conversation.commissionStatus,
+    hasReview: conversation.hasReview,
+  }];
+}
+
+function findCommissionThread(conversations, commissionId) {
+  for (const conversation of conversations) {
+    const commission = commissionsForConversation(conversation).find(
+      (item) => String(item.id) === String(commissionId)
+    );
+    if (commission) return { conversation, commission };
+  }
+  return null;
+}
 
 function App({ requestedGig }) {
   const {
@@ -67,6 +89,23 @@ function App({ requestedGig }) {
   const [categories, setCategories] = useState(['Todos']);
   const [tags, setTags] = useState([]);
   const [conversations, setConversations] = useState([]);
+  const inboxRequestVersions = useRef(new Map());
+  const fullInboxVersion = useRef(0);
+  const applyFullInbox = (data, pointVersions) => {
+    setConversations((current) => {
+      const currentById = new Map(current.map((item) => [item.id, item]));
+      const next = data.map((item) =>
+        (inboxRequestVersions.current.get(item.id) ?? 0) > (pointVersions.get(item.id) ?? 0)
+          ? currentById.get(item.id) ?? item : item);
+      for (const item of current) {
+        if (!next.some((row) => row.id === item.id) &&
+            (inboxRequestVersions.current.get(item.id) ?? 0) > (pointVersions.get(item.id) ?? 0)) {
+          next.push(item);
+        }
+      }
+      return next.sort((a, b) => new Date(b.lastMessage) - new Date(a.lastMessage));
+    });
+  };
   const [messagingConversationId, setMessagingConversationId] = useState(null);
   const [notifications, setNotifications] = useState([]);
   const [isLoadingCatalog, setIsLoadingCatalog] = useState(true);
@@ -112,17 +151,36 @@ function App({ requestedGig }) {
     }
 
     let isMounted = true;
+    const initialVersion = ++fullInboxVersion.current;
+    const initialPointVersions = new Map(inboxRequestVersions.current);
 
     fetchConversations(userId)
       .then((data) => {
-        if (isMounted) setConversations(data);
+        if (isMounted && fullInboxVersion.current === initialVersion) applyFullInbox(data, initialPointVersions);
       })
       .catch((error) => {
         console.error('Error cargando conversaciones:', error);
-        if (isMounted) setConversations([]);
       });
 
-    return () => { isMounted = false; };
+    const updateOne = async (conversationId) => {
+      const version = (inboxRequestVersions.current.get(conversationId) ?? 0) + 1;
+      inboxRequestVersions.current.set(conversationId, version);
+      try {
+        const [summary] = await fetchConversations(userId, conversationId);
+        if (isMounted && summary && inboxRequestVersions.current.get(conversationId) === version) setConversations((current) =>
+          [...current.filter((item) => item.id !== summary.id), summary]
+            .sort((a, b) => new Date(b.lastMessage) - new Date(a.lastMessage)));
+      } catch (error) { if (isMounted) console.error('Error actualizando la bandeja:', error); }
+    };
+    const unsubscribe = subscribeToInbox(userId,
+      ({ conversation_id: conversationId }) => { void updateOne(conversationId); },
+      () => { const version = ++fullInboxVersion.current;
+        const pointVersions = new Map(inboxRequestVersions.current);
+        void fetchConversations(userId).then((data) => {
+        if (isMounted && fullInboxVersion.current === version) applyFullInbox(data, pointVersions);
+      }).catch((error) => { if (isMounted) console.error('Error sincronizando la bandeja:', error); }); });
+
+    return () => { isMounted = false; unsubscribe(); };
   }, [isAuthenticated, userId]);
 
   useEffect(() => {
@@ -176,12 +234,20 @@ function App({ requestedGig }) {
     window.dispatchEvent(new CustomEvent('kreativa:chatbot:view', { detail: { view: currentView } }));
   }, [currentView]);
 
-  const refreshConversations = async () => {
+  const refreshConversations = async (conversationId = null) => {
     if (!isAuthenticated || !userId) return;
+    const pointId = typeof conversationId === 'number' ? conversationId : null;
+    const fullVersion = pointId === null ? ++fullInboxVersion.current : fullInboxVersion.current;
+    const pointVersions = pointId === null ? new Map(inboxRequestVersions.current) : null;
+    const version = pointId === null ? null : (inboxRequestVersions.current.get(pointId) ?? 0) + 1;
+    if (pointId !== null) inboxRequestVersions.current.set(pointId, version);
 
     try {
-      const data = await fetchConversations(userId);
-      setConversations(data);
+      const data = await fetchConversations(userId, pointId);
+      if (pointId !== null && data[0] && inboxRequestVersions.current.get(pointId) === version) {
+        setConversations((current) => [...current.filter((item) => item.id !== data[0].id), data[0]]
+          .sort((a, b) => new Date(b.lastMessage) - new Date(a.lastMessage)));
+      } else if (pointId === null && fullInboxVersion.current === fullVersion) applyFullInbox(data, pointVersions);
     } catch (error) {
       console.error('Error actualizando conversaciones:', error);
     }
@@ -238,7 +304,7 @@ function App({ requestedGig }) {
       const data = await fetchConversations(userId);
       setConversations(data);
       setMessagingConversationId(
-        data.find((conversation) => conversation.commissionId === commissionId)?.id ?? null
+        findCommissionThread(data, commissionId)?.conversation.id ?? null
       );
     } catch (error) {
       console.error('Error cargando el chat de la comisión:', error);
@@ -437,7 +503,7 @@ function App({ requestedGig }) {
     }
 
     if (notification.entity_type === 'commission') {
-      handleOpenMessaging();
+      await handleOpenCommissionChat(notification.entity_id);
       return;
     }
 
@@ -454,17 +520,13 @@ function App({ requestedGig }) {
     }
 
     let currentConversations = conversations;
-    let conversation = currentConversations.find(
-      (item) => String(item.commissionId) === String(notification.entity_id)
-    );
+    let match = findCommissionThread(currentConversations, notification.entity_id);
 
-    if (!conversation) {
+    if (!match) {
       try {
         currentConversations = await fetchConversations(userId);
         setConversations(currentConversations);
-        conversation = currentConversations.find(
-          (item) => String(item.commissionId) === String(notification.entity_id)
-        );
+        match = findCommissionThread(currentConversations, notification.entity_id);
       } catch (error) {
         console.error('Error cargando la comisión para la reseña:', error);
         return;
@@ -472,18 +534,18 @@ function App({ requestedGig }) {
     }
 
     if (
-      !conversation ||
-      conversation.clientId !== userId ||
-      conversation.commissionStatus !== 'completed' ||
-      conversation.hasReview
+      !match ||
+      match.commission.clientId !== userId ||
+      match.commission.status !== 'completed' ||
+      match.commission.hasReview
     ) {
       return;
     }
 
     setSelectedGigId(null);
-    setSelectedProfileId(conversation.freelancerId);
+    setSelectedProfileId(match.commission.freelancerId);
     setProfileInitialTab('reviews');
-    setReviewCommissionId(conversation.commissionId);
+    setReviewCommissionId(match.commission.id);
     setCurrentView('profile');
     window.scrollTo(0, 0);
   };
@@ -505,13 +567,13 @@ function App({ requestedGig }) {
   );
   const reviewableCommissionIds = new Set(
     conversations
-      .filter(
-        (conversation) =>
-          conversation.clientId === userId &&
-          conversation.commissionStatus === 'completed' &&
-          !conversation.hasReview
+      .flatMap(commissionsForConversation)
+      .filter((commission) =>
+        commission.clientId === userId &&
+        commission.status === 'completed' &&
+        !commission.hasReview
       )
-      .map((conversation) => String(conversation.commissionId))
+      .map((commission) => String(commission.id))
   );
   const isLoading = isAuthLoading || isLoadingCatalog;
   const viewingOwnProfile =

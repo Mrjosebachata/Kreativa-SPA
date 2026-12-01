@@ -101,7 +101,7 @@ function CommissionForm({
     setSubmitError(null);
 
     try {
-      await createCommission({
+      const result = await createCommission({
         gigId,
         clientId: user.id,
         freelancerId,
@@ -120,6 +120,10 @@ function CommissionForm({
         timeline: 'flexible',
       });
       setReferenceImages([]);
+
+      if (result.attachmentWarning) {
+        window.alert(result.attachmentWarning);
+      }
 
       if (onSubmitted) {
         onSubmitted();

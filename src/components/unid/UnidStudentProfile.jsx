@@ -3,15 +3,26 @@ import UnidProjectCard from './UnidProjectCard';
 import UnidStudentPortfolio from './UnidStudentPortfolio';
 import { fetchPublicUnidProfile } from '../../../lib/api/unidProjects';
 import { formatCareerName } from './unidCatalog';
+import { canStartUnidMessage } from '../../../lib/api/unidMessaging';
 
 function displayLinkName(platform = '') {
   return platform.charAt(0).toUpperCase() + platform.slice(1);
 }
 
-export default function UnidStudentProfile({ project, projects, onBack, onOpenProject }) {
+export default function UnidStudentProfile({ project, projects, onBack, onOpenProject, canMessage, onSendMessage }) {
   const [activeTab, setActiveTab] = useState('about');
   const [studentProfile, setStudentProfile] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [canStartMessage, setCanStartMessage] = useState(false);
+
+  useEffect(() => {
+    if (!canMessage) { setCanStartMessage(false); return undefined; }
+    let active = true;
+    canStartUnidMessage(project.studentId)
+      .then((allowed) => { if (active) setCanStartMessage(allowed); })
+      .catch(() => { if (active) setCanStartMessage(false); });
+    return () => { active = false; };
+  }, [canMessage, project.studentId]);
 
   useEffect(() => {
     let mounted = true;
@@ -55,6 +66,10 @@ export default function UnidStudentProfile({ project, projects, onBack, onOpenPr
               <div className="min-w-0 pb-1">
                 <h1 className="truncate text-3xl font-bold tracking-tight text-[#03002E] sm:text-5xl">{student.name}</h1>
                 <div className="mt-2 flex flex-wrap items-center gap-3 text-sm sm:text-base"><span className="inline-flex items-center gap-2 font-semibold text-[#C49A00]"><span className="h-2.5 w-2.5 rounded-full bg-[#FFC514]" />Estudiante UNID</span>{student.career && <span className="text-[#817A74]">{formatCareerName(student.career)}</span>}</div>
+                {canStartMessage && <button type="button" onClick={() => onSendMessage(project.studentId)}
+                  className="mt-4 rounded-full bg-[#FFC514] px-5 py-2.5 text-sm font-bold text-[#03002E] hover:bg-[#FFD64D]">
+                  Enviar mensaje
+                </button>}
               </div>
             </div>
           </div>
