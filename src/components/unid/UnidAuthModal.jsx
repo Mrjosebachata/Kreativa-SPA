@@ -22,8 +22,7 @@ function translateError(error) {
   }
   return message;
 }
-
-export default function UnidAuthModal({ isOpen, initialMode = 'signin', onClose, allowSignup = true }) {
+export default function UnidAuthModal({ isOpen, initialMode = 'signin', onClose }) {
   const {
     isAuthAvailable,
     signInInstitutional,
@@ -42,7 +41,7 @@ export default function UnidAuthModal({ isOpen, initialMode = 'signin', onClose,
 
   useEffect(() => {
     if (!isOpen) return undefined;
-    setMode(!allowSignup && initialMode === 'signup' ? 'signin' : initialMode);
+    setMode(initialMode);
     setError(null);
     setSuccessMessage(null);
     setTimeout(() => emailRef.current?.focus(), 0);
@@ -52,7 +51,7 @@ export default function UnidAuthModal({ isOpen, initialMode = 'signin', onClose,
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [allowSignup, initialMode, isOpen, onClose]);
+  }, [initialMode, isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -133,7 +132,7 @@ export default function UnidAuthModal({ isOpen, initialMode = 'signin', onClose,
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
-            {mode === 'signup' && allowSignup && (
+            {mode === 'signup' && (
               <label className="block text-sm font-semibold text-[#03002E]">
                 Nombre completo
                 <input value={fullName} onChange={(event) => setFullName(event.target.value)} required maxLength={100} className="mt-1.5 w-full rounded-xl border border-[#03002E]/20 bg-white px-4 py-3 font-normal outline-none focus:border-[#03002E] focus:ring-2 focus:ring-[#FFC514]/40" />
@@ -156,7 +155,7 @@ export default function UnidAuthModal({ isOpen, initialMode = 'signin', onClose,
               </div>
             </label>
 
-            {mode === 'signup' && allowSignup && (
+            {mode === 'signup' && (
               <div className="space-y-2">
                 <label className="flex items-start gap-2 text-xs leading-5 text-slate-600">
                   <input type="checkbox" checked={hasAcceptedLegal} onChange={(event) => setHasAcceptedLegal(event.target.checked)} required className="mt-1 h-4 w-4 flex-shrink-0 accent-[#03002E]" />
@@ -183,17 +182,17 @@ export default function UnidAuthModal({ isOpen, initialMode = 'signin', onClose,
               {isSubmitting ? 'Un momento...' : mode === 'signin' ? 'Iniciar sesión en UNID' : 'Crear cuenta UNID'}
             </button>
 
-            {allowSignup && (
-              <p className="text-center text-sm text-slate-600">
-                {mode === 'signin' ? '¿Aún no tienes cuenta?' : '¿Ya tienes cuenta?'}{' '}
-                <button type="button" onClick={changeMode} className="font-semibold text-[#03002E] underline">
-                  {mode === 'signin' ? 'Regístrate' : 'Inicia sesión'}
-                </button>
-              </p>
-            )}
+            <p className="text-center text-sm text-slate-600">
+              {mode === 'signin' ? '¿Aún no tienes cuenta?' : '¿Ya tienes cuenta?'}{' '}
+              <button type="button" onClick={changeMode} className="font-semibold text-[#03002E] underline">
+                {mode === 'signin' ? 'Regístrate' : 'Inicia sesión'}
+              </button>
+            </p>
           </form>
         )}
       </section>
     </div>
   );
 }
+
+

@@ -2,14 +2,14 @@
 import { useEffect, useRef, useState } from 'react';
 import UnidProjectGrid from './UnidProjectGrid';
 import UnidStudentProfile from './UnidStudentProfile';
+import UnidProjectDetail from './UnidProjectDetail';
 import UnidAuthModal from './UnidAuthModal';
 import UnidProfilePage from './UnidProfilePage';
 import UnidProfileSettingsPage from './UnidProfileSettingsPage';
 import UnidProjectForm from './UnidProjectForm';
-import UnidProjectDetail from './UnidProjectDetail';
 import { fetchUnidProjects } from '../../../lib/api/unidProjects';
 import { useAuth } from '../../../lib/auth/AuthContext';
-import { formatCareerName, UNID_ACADEMIC_LEVELS, UNID_CAREERS, UNID_DEMO_MODE, UNID_LEVELS, UNID_MASTERS_LABEL } from './unidCatalog';
+import { formatCareerName, UNID_ACADEMIC_LEVELS, UNID_CAREERS, UNID_LEVELS } from './unidCatalog';
 
 const demoProjects = [
   {
@@ -221,10 +221,6 @@ export default function UnidPage() {
     setMobileMenuOpen(false);
   };
 
-  const openProject = (project) => {
-    openStudentProfile(project);
-  };
-
   const goHome = () => {
     setSelectedProject(null);
     setSelectedProjectDetail(null);
@@ -257,16 +253,6 @@ export default function UnidPage() {
           </div>
 
           <div className="flex items-center gap-2">
-              <button
-              type="button"
-              aria-label="Notificaciones"
-              className="hidden rounded-lg p-2 text-[#03002E] transition hover:bg-[#03002E]/5 sm:inline-flex"
-            >
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" />
-              </svg>
-            </button>
-
             {!isAuthenticated && (
               <>
                 <button
@@ -277,13 +263,13 @@ export default function UnidPage() {
                   Iniciar sesión
                 </button>
 
-                {!UNID_DEMO_MODE && <button
+                <button
                   type="button"
                   onClick={() => setAuthMode('signup')}
                   className="hidden rounded-full bg-[#03002E] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#17114F] sm:inline-flex sm:text-sm"
                 >
                   Registrarse
-                </button>}
+                </button>
               </>
             )}
 
@@ -324,7 +310,7 @@ export default function UnidPage() {
               </div>
             )}
 
-            {isUnidStudent && !UNID_DEMO_MODE && (
+            {isUnidStudent && (
               <button
                 type="button"
                 onClick={() => { setProfileSection('create-project'); setAccountMenuOpen(false); }}
@@ -361,17 +347,14 @@ export default function UnidPage() {
             <a href="/" className="text-left font-semibold">
               Volver a Kreativa
             </a>
-            <button type="button" className="text-left font-semibold">
-              Notificaciones
-            </button>
             {!isAuthenticated && (
               <>
                 <button type="button" onClick={() => { setAuthMode('signin'); setMobileMenuOpen(false); }} className="text-left font-semibold">
                   Iniciar sesión
                 </button>
-                {!UNID_DEMO_MODE && <button type="button" onClick={() => { setAuthMode('signup'); setMobileMenuOpen(false); }} className="text-left font-semibold">
+                <button type="button" onClick={() => { setAuthMode('signup'); setMobileMenuOpen(false); }} className="text-left font-semibold">
                   Registrarse
-                </button>}
+                </button>
               </>
             )}
             {isUnidStudent && (
@@ -379,7 +362,7 @@ export default function UnidPage() {
                 Configurar perfil creativo
               </button>
             )}
-            {isUnidStudent && !UNID_DEMO_MODE && (
+            {isUnidStudent && (
               <button type="button" onClick={() => { setProfileSection('create-project'); setMobileMenuOpen(false); }} className="text-left font-semibold">
                 Crear proyecto
               </button>
@@ -403,13 +386,7 @@ export default function UnidPage() {
         )}
       </header>
 
-      {UNID_DEMO_MODE && (
-        <div className="border-b border-[#C49A00]/20 bg-[#FFF8DC] px-4 py-2 text-center text-xs font-medium text-[#6D5600]">
-          Versión de demostración: la creación de proyectos y el registro institucional estarán disponibles próximamente.
-        </div>
-      )}
-
-      {profileSection === 'create-project' && isUnidStudent && !UNID_DEMO_MODE ? (
+      {profileSection === 'create-project' && isUnidStudent ? (
         <UnidProjectForm
           key="create-project"
           onBack={() => setProfileSection('view')}
@@ -418,7 +395,7 @@ export default function UnidPage() {
             setProfileSection('view');
           }}
         />
-      ) : profileSection === 'edit-project' && isUnidStudent && editingProject && !UNID_DEMO_MODE ? (
+      ) : profileSection === 'edit-project' && isUnidStudent && editingProject ? (
         <UnidProjectForm
           key={`edit-project-${editingProject.id}`}
           project={editingProject}
@@ -436,8 +413,8 @@ export default function UnidPage() {
           profile={profile}
           user={user}
           projects={projects}
-          onEditProject={UNID_DEMO_MODE ? undefined : (project) => { setEditingProject(project); setProfileSection('edit-project'); }}
-          allowProjectEditing={!UNID_DEMO_MODE}
+          onEditProject={(project) => { setEditingProject(project); setProfileSection('edit-project'); }}
+          onCreateProject={() => setProfileSection('create-project')}
           onBack={() => {
             setProfileSection(null);
             window.history.replaceState({}, '', '/unid');
@@ -453,7 +430,7 @@ export default function UnidPage() {
         <UnidStudentProfile
           project={selectedProject}
           projects={projects}
-          onOpenProject={openProject}
+          onOpenProject={openProjectDetail}
           onBack={goHome}
         />
       ) : (
@@ -593,21 +570,17 @@ export default function UnidPage() {
                   <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
                     <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2" role="group" aria-label="Filtrar por nivel académico">
                       <span className="mr-1 text-xs font-bold text-[#03002E]">Nivel</span>
-                      {['Todos', ...UNID_LEVELS].map((level) => {
-                        const isDisabled = level === UNID_MASTERS_LABEL;
-                        return (
-                          <button
-                            key={level}
-                            type="button"
-                            onClick={() => !isDisabled && setActiveLevel(level)}
-                            disabled={isDisabled}
-                            aria-pressed={activeLevel === level}
-                            className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${isDisabled ? 'cursor-not-allowed bg-[#F1EEE8] text-slate-400' : activeLevel === level ? 'bg-[#03002E] text-white' : 'bg-[#F8F4EF] text-[#55536A] hover:bg-[#FFF1B8]'}`}
-                          >
-                            {isDisabled ? `${level} (próximamente)` : level}
-                          </button>
-                        );
-                      })}
+                      {['Todos', ...UNID_LEVELS].map((level) => (
+                        <button
+                          key={level}
+                          type="button"
+                          onClick={() => setActiveLevel(level)}
+                          aria-pressed={activeLevel === level}
+                          className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${activeLevel === level ? 'bg-[#03002E] text-white' : 'bg-[#F8F4EF] text-[#55536A] hover:bg-[#FFF1B8]'}`}
+                        >
+                          {level}
+                        </button>
+                      ))}
                     </div>
 
                     <label className="flex items-center gap-2 text-xs font-bold text-[#03002E] sm:border-l sm:border-[#03002E]/10 sm:pl-4">
@@ -619,10 +592,8 @@ export default function UnidPage() {
                         className="min-w-0 rounded-xl border border-[#03002E]/15 bg-[#F8F4EF] px-3 py-2 text-xs font-semibold outline-none transition focus:border-[#C49A00] focus:ring-2 focus:ring-[#FFC514]/40"
                       >
                         <option value="Todos">Todos</option>
-                        {UNID_ACADEMIC_LEVELS.map((level) => <option key={level} value={level}>{`${level}º cuatrimestre`}</option>)}
-                        <option value={UNID_MASTERS_LABEL} disabled>{UNID_MASTERS_LABEL} (próximamente)</option>
+                        {UNID_ACADEMIC_LEVELS.map((level) => <option key={level} value={level}>{level}º cuatrimestre</option>)}
                       </select>
-                      <span className="text-[10px] font-normal text-slate-500">Maestría estará disponible próximamente.</span>
                     </label>
                   </div>
                 </div>
@@ -660,8 +631,8 @@ export default function UnidPage() {
 
           <div className="text-left text-xs text-slate-500 sm:text-right">
             <p className="font-semibold text-[#03002E]">Asistencia o dudas</p>
-            <p className="mt-1">Teléfono: ____________________</p>
-            <p className="mt-1">Correo: ____________________</p>
+            <p className="mt-1">Teléfono: 981 113 6893</p>
+            <p className="mt-1">Correo: </p>
           </div>
         </div>
       </footer>
@@ -669,9 +640,9 @@ export default function UnidPage() {
       <UnidAuthModal
         isOpen={Boolean(authMode)}
         initialMode={authMode ?? 'signin'}
-        allowSignup={!UNID_DEMO_MODE}
         onClose={() => setAuthMode(null)}
       />
     </div>
   );
 }
+

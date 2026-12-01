@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { fetchCreativeProfile, saveCreativeProfile } from '../../../lib/api/creativeProfile';
 import { useAuth } from '../../../lib/auth/AuthContext';
-import { formatCareerName, UNID_ACADEMIC_LEVELS, UNID_CAREERS, UNID_MASTERS_LABEL } from './unidCatalog';
+import { formatCareerName, UNID_ACADEMIC_LEVELS, UNID_CAREERS } from './unidCatalog';
 
 export default function UnidProfileSettingsPage({ onBack }) {
   const { user, profile, refreshProfile } = useAuth();
@@ -135,9 +135,7 @@ export default function UnidProfileSettingsPage({ onBack }) {
                 <select required value={form.unidQuarter} onChange={(event) => updateForm('unidQuarter', event.target.value)} className="mt-2 w-full rounded-xl border border-[#03002E]/15 bg-[#F8F4EF] px-4 py-3 font-normal outline-none focus:border-[#03002E] focus:ring-2 focus:ring-[#FFC514]/40">
                   <option value="">Selecciona tu nivel académico</option>
                   {UNID_ACADEMIC_LEVELS.map((level) => <option key={level} value={level}>{`${level}º cuatrimestre`}</option>)}
-                  <option value={UNID_MASTERS_LABEL} disabled>{UNID_MASTERS_LABEL} (próximamente)</option>
                 </select>
-                <span className="mt-1 block text-xs font-normal text-slate-500">La opción Maestría estará disponible posteriormente.</span>
               </label>
             </div>
             <label className="block text-sm font-semibold text-[#03002E]">
