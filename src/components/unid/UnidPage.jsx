@@ -13,6 +13,9 @@ import { canUseUnidMessaging, fetchUnidInbox, openUnidMessage, subscribeToInbox 
 import { useAuth } from '../../../lib/auth/AuthContext';
 import { formatCareerName, UNID_ACADEMIC_LEVELS, UNID_CAREERS, UNID_LEVELS } from './unidCatalog';
 
+// Keep UNID direct messaging hidden until it is ready to relaunch.
+const UNID_DIRECT_MESSAGING_ENABLED = false;
+
 const demoProjects = [
   {
     id: 1,
@@ -168,7 +171,7 @@ export default function UnidPage() {
   const inboxOwnerRef = useRef(null);
   const inboxUserRef = useRef(user?.id);
   inboxUserRef.current = user?.id;
-  const canMessage = Boolean(user?.id && eligibleMessageUserId === user.id);
+  const canMessage = UNID_DIRECT_MESSAGING_ENABLED && Boolean(user?.id && eligibleMessageUserId === user.id);
   const visibleDirectConversations = inboxOwnerId === user?.id ? directConversations : [];
   const careerFiltersRef = useRef(null);
 
@@ -211,7 +214,7 @@ export default function UnidPage() {
   }, [user?.id]);
 
   useEffect(() => {
-    if (!isAuthenticated || !user?.id) {
+    if (!UNID_DIRECT_MESSAGING_ENABLED || !isAuthenticated || !user?.id) {
       setEligibleMessageUserId(null);
       setDirectConversations([]);
       setInboxOwnerId(null);
@@ -254,6 +257,7 @@ export default function UnidPage() {
   };
 
   const openMessages = () => {
+    if (!canMessage) return;
     setMessageError(null);
     setDirectConversationId(null);
     setSelectedProject(null);
