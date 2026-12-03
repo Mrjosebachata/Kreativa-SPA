@@ -37,13 +37,12 @@ function ImageCarousel({ images, freelancerName, variant = 'default' }) {
         <img
           src={images[currentIndex]}
           alt={`Trabajo ${currentIndex + 1} de ${freelancerName}`}
-          className="h-full w-full object-cover"
+          className="h-full w-full object-contain"
         />
 
-        <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-cream-100/70 to-transparent" />
       </div>
 
-      <span className={`absolute bottom-4 left-4 rounded-full px-3 py-1.5 text-xs font-bold shadow-lg ${isUnid ? 'bg-[#FFC514] text-[#03002E]' : 'bg-gold text-cream-100'}`}>
+      <span className={`absolute bottom-4 left-4 rounded-full px-3 py-1.5 text-xs font-bold shadow-lg ${isUnid ? 'bg-[#FFC514] text-[#03002E]' : 'bg-[#1c1c21]/90 text-white'}`}>
         {currentIndex + 1} / {images.length}
       </span>
 
@@ -51,7 +50,7 @@ function ImageCarousel({ images, freelancerName, variant = 'default' }) {
         type="button"
         onClick={goToPrevious}
         disabled={images.length <= 1}
-        className={`absolute left-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border transition disabled:cursor-not-allowed disabled:opacity-50 ${isUnid ? 'border-[#FFC514] bg-[#FFC514] text-[#03002E] hover:bg-white hover:text-[#03002E]' : 'border-gold bg-gold/90 text-cream-100 hover:bg-gold-light'}`}
+        className={`absolute left-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border transition disabled:cursor-not-allowed disabled:opacity-50 ${isUnid ? 'border-[#FFC514] bg-[#FFC514] text-[#03002E] hover:bg-white hover:text-[#03002E]' : 'border-transparent bg-[#1c1c21]/85 text-white hover:bg-[#1c1c21]'}`}
         aria-label="Imagen anterior"
       >
         <svg
@@ -73,7 +72,7 @@ function ImageCarousel({ images, freelancerName, variant = 'default' }) {
         type="button"
         onClick={goToNext}
         disabled={images.length <= 1}
-        className={`absolute right-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border transition disabled:cursor-not-allowed disabled:opacity-50 ${isUnid ? 'border-[#FFC514] bg-[#FFC514] text-[#03002E] hover:bg-white hover:text-[#03002E]' : 'border-gold bg-gold/90 text-cream-100 hover:bg-gold-light'}`}
+        className={`absolute right-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border transition disabled:cursor-not-allowed disabled:opacity-50 ${isUnid ? 'border-[#FFC514] bg-[#FFC514] text-[#03002E] hover:bg-white hover:text-[#03002E]' : 'border-transparent bg-[#1c1c21]/85 text-white hover:bg-[#1c1c21]'}`}
         aria-label="Imagen siguiente"
       >
         <svg
@@ -100,8 +99,8 @@ function ImageCarousel({ images, freelancerName, variant = 'default' }) {
               onClick={() => goToSlide(index)}
               className={`h-2 rounded-full transition-all duration-300 ${
                 index === currentIndex
-                  ? `w-8 ${isUnid ? 'bg-[#FFC514]' : 'bg-gold'}`
-                  : `w-2 ${isUnid ? 'bg-white/70 hover:bg-[#FFC514]' : 'bg-gold/50 hover:bg-gold-light'}`
+                  ? `w-8 ${isUnid ? 'bg-[#FFC514]' : 'bg-white'}`
+                  : `w-2 ${isUnid ? 'bg-white/70 hover:bg-[#FFC514]' : 'bg-white/50 hover:bg-white'}`
               }`}
               aria-label={`Ir a imagen ${index + 1}`}
               aria-current={

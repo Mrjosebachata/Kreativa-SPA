@@ -22,7 +22,6 @@ function translateError(error) {
   }
   return message;
 }
-
 export default function UnidAuthModal({ isOpen, initialMode = 'signin', onClose }) {
   const {
     isAuthAvailable,
@@ -195,3 +194,5 @@ export default function UnidAuthModal({ isOpen, initialMode = 'signin', onClose 
     </div>
   );
 }
+
+

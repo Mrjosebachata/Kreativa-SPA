@@ -3,15 +3,26 @@ import UnidProjectCard from './UnidProjectCard';
 import UnidStudentPortfolio from './UnidStudentPortfolio';
 import { fetchPublicUnidProfile } from '../../../lib/api/unidProjects';
 import { formatCareerName } from './unidCatalog';
+import { canStartUnidMessage } from '../../../lib/api/unidMessaging';
 
 function displayLinkName(platform = '') {
   return platform.charAt(0).toUpperCase() + platform.slice(1);
 }
 
-export default function UnidStudentProfile({ project, projects, onBack, onOpenProject }) {
+export default function UnidStudentProfile({ project, projects, onBack, onOpenProject, canMessage, onSendMessage }) {
   const [activeTab, setActiveTab] = useState('about');
   const [studentProfile, setStudentProfile] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [canStartMessage, setCanStartMessage] = useState(false);
+
+  useEffect(() => {
+    if (!canMessage) { setCanStartMessage(false); return undefined; }
+    let active = true;
+    canStartUnidMessage(project.studentId)
+      .then((allowed) => { if (active) setCanStartMessage(allowed); })
+      .catch(() => { if (active) setCanStartMessage(false); });
+    return () => { active = false; };
+  }, [canMessage, project.studentId]);
 
   useEffect(() => {
     let mounted = true;
@@ -55,6 +66,10 @@ export default function UnidStudentProfile({ project, projects, onBack, onOpenPr
               <div className="min-w-0 pb-1">
                 <h1 className="truncate text-3xl font-bold tracking-tight text-[#03002E] sm:text-5xl">{student.name}</h1>
                 <div className="mt-2 flex flex-wrap items-center gap-3 text-sm sm:text-base"><span className="inline-flex items-center gap-2 font-semibold text-[#C49A00]"><span className="h-2.5 w-2.5 rounded-full bg-[#FFC514]" />Estudiante UNID</span>{student.career && <span className="text-[#817A74]">{formatCareerName(student.career)}</span>}</div>
+                {canStartMessage && <button type="button" onClick={() => onSendMessage(project.studentId)}
+                  className="mt-4 rounded-full bg-[#FFC514] px-5 py-2.5 text-sm font-bold text-[#03002E] hover:bg-[#FFD64D]">
+                  Enviar mensaje
+                </button>}
               </div>
             </div>
           </div>
@@ -93,7 +108,7 @@ export default function UnidStudentProfile({ project, projects, onBack, onOpenPr
           {activeTab === 'projects' && (
             <section>
               <h2 className="mb-5 text-2xl font-bold text-[#03002E]">Proyectos de {student.name}</h2>
-              {studentProjects.length > 0 ? <div className="unid-masonry-grid">{studentProjects.map((item, index) => <div key={item.id} className="unid-masonry-item animate-fade-in" style={{ animationDelay: `${Math.min(index * 60, 600)}ms` }}><UnidProjectCard project={item} onOpen={onOpenProject || (() => {})} /></div>)}</div> : <div className="rounded-2xl bg-white p-12 text-center text-sm text-[#817A74]">Este estudiante todavía no ha publicado proyectos.</div>}
+              {studentProjects.length > 0 ? <div className="unid-project-grid">{studentProjects.map((item, index) => <div key={item.id} className="unid-project-grid-item animate-fade-in" style={{ animationDelay: `${Math.min(index * 60, 600)}ms` }}><UnidProjectCard project={item} onOpen={onOpenProject || (() => {})} /></div>)}</div> : <div className="rounded-2xl bg-white p-12 text-center text-sm text-[#817A74]">Este estudiante todavía no ha publicado proyectos.</div>}
             </section>
           )}
         </section>

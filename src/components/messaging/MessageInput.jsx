@@ -1,11 +1,12 @@
 import { useState, useRef } from 'react';
 
-function MessageInput({ onSendMessage, isLoading = false }) {
+function MessageInput({ onSendMessage, isLoading = false, allowAttachments = true }) {
   const [message, setMessage] = useState('');
   const [selectedFiles, setSelectedFiles] = useState([]);
   const textareaRef = useRef(null);
   const fileInputRef = useRef(null);
   const imageInputRef = useRef(null);
+  const sendingRef = useRef(false);
 
   const handleTextChange = (e) => {
     setMessage(e.target.value);
@@ -22,15 +23,18 @@ function MessageInput({ onSendMessage, isLoading = false }) {
     }
   };
 
-  const handleSend = () => {
-    if (!message.trim() && selectedFiles.length === 0) return;
-
-    // Pasamos los File reales — ChatWindow.jsx se encarga de subirlos
-    onSendMessage(message.trim(), selectedFiles);
-
-    setMessage('');
-    setSelectedFiles([]);
-    if (textareaRef.current) textareaRef.current.style.height = 'auto';
+  const handleSend = async () => {
+    if (sendingRef.current || (!message.trim() && selectedFiles.length === 0)) return;
+    sendingRef.current = true;
+    try {
+      // Conserva el borrador si la escritura falla antes de crear el mensaje.
+      const persisted = await onSendMessage(message.trim(), selectedFiles);
+      if (persisted) {
+        setMessage('');
+        setSelectedFiles([]);
+        if (textareaRef.current) textareaRef.current.style.height = 'auto';
+      }
+    } finally { sendingRef.current = false; }
   };
 
   const handleImageSelect = (e) => {
@@ -51,7 +55,7 @@ function MessageInput({ onSendMessage, isLoading = false }) {
 
   return (
     <div className="border-t border-gold/40 bg-cream-50 p-4">
-      {selectedFiles.length > 0 && (
+      {allowAttachments && selectedFiles.length > 0 && (
         <div className="mb-4 pb-3 border-b border-gold/25">
           <p className="text-xs font-semibold text-warm-600 mb-2">
             {selectedFiles.length} archivo(s) seleccionado(s)
@@ -75,7 +79,7 @@ function MessageInput({ onSendMessage, isLoading = false }) {
       )}
 
       <div className="flex gap-3">
-        <input ref={imageInputRef} type="file" multiple accept="image/*" onChange={handleImageSelect} className="hidden" />
+        {allowAttachments && <><input ref={imageInputRef} type="file" multiple accept="image/*" onChange={handleImageSelect} className="hidden" />
         <button
           onClick={() => imageInputRef.current?.click()}
           disabled={isLoading}
@@ -86,9 +90,9 @@ function MessageInput({ onSendMessage, isLoading = false }) {
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
           </svg>
-        </button>
+        </button></>}
 
-        <input ref={fileInputRef} type="file" multiple onChange={handleFileSelect} className="hidden" />
+        {allowAttachments && <><input ref={fileInputRef} type="file" multiple onChange={handleFileSelect} className="hidden" />
         <button
           onClick={() => fileInputRef.current?.click()}
           disabled={isLoading}
@@ -99,7 +103,7 @@ function MessageInput({ onSendMessage, isLoading = false }) {
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
-        </button>
+        </button></>}
 
         <textarea
           ref={textareaRef}

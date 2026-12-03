@@ -1,5 +1,5 @@
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import UnidProjectGrid from './UnidProjectGrid';
 import UnidStudentProfile from './UnidStudentProfile';
 import UnidProjectDetail from './UnidProjectDetail';
@@ -7,7 +7,9 @@ import UnidAuthModal from './UnidAuthModal';
 import UnidProfilePage from './UnidProfilePage';
 import UnidProfileSettingsPage from './UnidProfileSettingsPage';
 import UnidProjectForm from './UnidProjectForm';
+import UnidMessagesPage from './UnidMessagesPage';
 import { fetchUnidProjects } from '../../../lib/api/unidProjects';
+import { canUseUnidMessaging, fetchUnidInbox, openUnidMessage, subscribeToInbox as subscribeToUnidInbox } from '../../../lib/api/unidMessaging';
 import { useAuth } from '../../../lib/auth/AuthContext';
 import { formatCareerName, UNID_ACADEMIC_LEVELS, UNID_CAREERS, UNID_LEVELS } from './unidCatalog';
 
@@ -156,7 +158,111 @@ export default function UnidPage() {
   });
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [editingProject, setEditingProject] = useState(null);
+  const [eligibleMessageUserId, setEligibleMessageUserId] = useState(null);
+  const [directConversations, setDirectConversations] = useState([]);
+  const [inboxOwnerId, setInboxOwnerId] = useState(null);
+  const [directConversationId, setDirectConversationId] = useState(null);
+  const [messageError, setMessageError] = useState(null);
+  const inboxPointVersions = useRef(new Map());
+  const inboxFullVersion = useRef(0);
+  const inboxOwnerRef = useRef(null);
+  const inboxUserRef = useRef(user?.id);
+  inboxUserRef.current = user?.id;
+  const canMessage = Boolean(user?.id && eligibleMessageUserId === user.id);
+  const visibleDirectConversations = inboxOwnerId === user?.id ? directConversations : [];
   const careerFiltersRef = useRef(null);
+
+  const refreshDirectInbox = useCallback(async (conversationId = null) => {
+    if (!user?.id) return;
+    const requestUserId = user.id;
+    if (conversationId) {
+      const version = (inboxPointVersions.current.get(conversationId) ?? 0) + 1;
+      inboxPointVersions.current.set(conversationId, version);
+      const [summary] = await fetchUnidInbox(conversationId);
+      if (summary && inboxUserRef.current === requestUserId &&
+          inboxPointVersions.current.get(conversationId) === version) {
+        const sameOwner = inboxOwnerRef.current === requestUserId;
+        inboxOwnerRef.current = requestUserId;
+        setInboxOwnerId(requestUserId);
+        setDirectConversations((current) => [...(sameOwner ? current.filter((item) => item.id !== summary.id) : []), summary]
+          .sort((a, b) => new Date(b.lastMessage) - new Date(a.lastMessage)));
+      }
+      return;
+    }
+    const version = ++inboxFullVersion.current;
+    const pointVersions = new Map(inboxPointVersions.current);
+    const data = await fetchUnidInbox();
+    if (inboxUserRef.current !== requestUserId || inboxFullVersion.current !== version) return;
+    const sameOwner = inboxOwnerRef.current === requestUserId;
+    inboxOwnerRef.current = requestUserId;
+    setInboxOwnerId(requestUserId);
+    setDirectConversations((current) => {
+      const previous = sameOwner ? current : [];
+      const currentById = new Map(previous.map((item) => [item.id, item]));
+      const next = data.map((item) =>
+        (inboxPointVersions.current.get(item.id) ?? 0) > (pointVersions.get(item.id) ?? 0)
+          ? currentById.get(item.id) ?? item : item);
+      for (const item of previous) {
+        if (!next.some((row) => row.id === item.id) &&
+            (inboxPointVersions.current.get(item.id) ?? 0) > (pointVersions.get(item.id) ?? 0)) next.push(item);
+      }
+      return next.sort((a, b) => new Date(b.lastMessage) - new Date(a.lastMessage));
+    });
+  }, [user?.id]);
+
+  useEffect(() => {
+    if (!isAuthenticated || !user?.id) {
+      setEligibleMessageUserId(null);
+      setDirectConversations([]);
+      setInboxOwnerId(null);
+      inboxOwnerRef.current = null;
+      return undefined;
+    }
+    let active = true;
+    canUseUnidMessaging()
+      .then((allowed) => { if (active) setEligibleMessageUserId(allowed ? user.id : null); })
+      .catch((error) => { if (active) { setEligibleMessageUserId(null); console.error('Acceso a mensajes UNID:', error); } });
+    return () => { active = false; };
+  }, [isAuthenticated, user?.id, user?.email_confirmed_at, profile?.account_status]);
+
+  useEffect(() => {
+    if (!canMessage || !user?.id) return undefined;
+    let active = true;
+    const refresh = (conversationId = null) => {
+      void refreshDirectInbox(conversationId).catch((error) => {
+        if (active) console.error('Error cargando bandeja UNID:', error);
+      });
+    };
+    refresh();
+    const unsubscribe = subscribeToUnidInbox(user.id,
+      ({ conversation_id: id }) => refresh(id), () => refresh());
+    return () => { active = false; unsubscribe(); };
+  }, [canMessage, user?.id, refreshDirectInbox]);
+
+  const openDirectMessage = async (otherUserId) => {
+    if (!canMessage) return;
+    setMessageError(null);
+    try {
+      const id = await openUnidMessage(otherUserId);
+      await refreshDirectInbox(id);
+      setDirectConversationId(id);
+      setSelectedProject(null);
+      setSelectedProjectDetail(null);
+      setProfileSection('messages');
+      setMobileMenuOpen(false);
+    } catch (error) { setMessageError(error.message); }
+  };
+
+  const openMessages = () => {
+    setMessageError(null);
+    setDirectConversationId(null);
+    setSelectedProject(null);
+    setSelectedProjectDetail(null);
+    setProfileSection('messages');
+    setMobileMenuOpen(false);
+  };
+
+  const directUnreadCount = visibleDirectConversations.reduce((sum, item) => sum + item.unreadCount, 0);
 
   useEffect(() => {
     let mounted = true;
@@ -320,6 +426,19 @@ export default function UnidPage() {
               </button>
             )}
 
+            {canMessage && (
+              <button type="button" onClick={openMessages}
+                className="hidden rounded-full border border-[#03002E]/20 px-4 py-2 text-xs font-bold text-[#03002E] hover:bg-[#FFF1B8] sm:inline-flex sm:text-sm">
+                Mensajes{directUnreadCount > 0 ? ` (${directUnreadCount})` : ''}
+              </button>
+            )}
+            {isAuthenticated && !isUnidStudent && (
+              <button type="button" onClick={handleUnidSignOut}
+                className="hidden text-xs font-semibold text-[#03002E] sm:inline-flex sm:text-sm">
+                Cerrar sesión
+              </button>
+            )}
+
             {isUnidStudent && (
               <button
                 type="button"
@@ -347,9 +466,6 @@ export default function UnidPage() {
             <a href="/" className="text-left font-semibold">
               Volver a Kreativa
             </a>
-            <button type="button" className="text-left font-semibold">
-              Notificaciones
-            </button>
             {!isAuthenticated && (
               <>
                 <button type="button" onClick={() => { setAuthMode('signin'); setMobileMenuOpen(false); }} className="text-left font-semibold">
@@ -375,6 +491,11 @@ export default function UnidPage() {
                 Mi perfil UNID
               </button>
             )}
+            {canMessage && (
+              <button type="button" onClick={openMessages} className="text-left font-semibold">
+                Mensajes{directUnreadCount > 0 ? ` (${directUnreadCount})` : ''}
+              </button>
+            )}
             {isUnidStudent && (
               <button type="button" onClick={openKreativaLogin} className="text-left font-semibold">
                 Entrar a KREATIVA
@@ -385,11 +506,23 @@ export default function UnidPage() {
                 Cerrar sesión
               </button>
             )}
+            {isAuthenticated && !isUnidStudent && (
+              <button type="button" onClick={handleUnidSignOut} className="text-left font-semibold">
+                Cerrar sesión
+              </button>
+            )}
           </div>
         )}
       </header>
 
-      {profileSection === 'create-project' && isUnidStudent ? (
+      {messageError && <div role="alert" className="mx-auto max-w-7xl px-4 py-3 text-sm text-red-700">{messageError}</div>}
+
+      {profileSection === 'messages' && canMessage && user?.id ? (
+        <UnidMessagesPage conversations={visibleDirectConversations} currentUserId={user.id}
+          initialConversationId={directConversationId} onOpenPerson={openDirectMessage}
+          onConversationsChange={(id) => { void refreshDirectInbox(id).catch(console.error); }}
+          onBack={() => { setProfileSection(null); setDirectConversationId(null); }} />
+      ) : profileSection === 'create-project' && isUnidStudent ? (
         <UnidProjectForm
           key="create-project"
           onBack={() => setProfileSection('view')}
@@ -438,6 +571,8 @@ export default function UnidPage() {
           projects={projects}
           onOpenProject={openProjectDetail}
           onBack={goHome}
+          canMessage={canMessage}
+          onSendMessage={openDirectMessage}
         />
       ) : (
         <main>
@@ -651,3 +786,4 @@ export default function UnidPage() {
     </div>
   );
 }
+

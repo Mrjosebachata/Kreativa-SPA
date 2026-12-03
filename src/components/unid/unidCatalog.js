@@ -23,3 +23,4 @@ export const UNID_LEVELS = ['Licenciatura'];
 export const UNID_ACADEMIC_LEVELS = UNID_QUARTERS.map(String);
 
 export const formatCareerName = (career = '') => career.replace(/^Licenciatura en\s+/i, '').replace(/^Maestría en\s+/i, '');
+

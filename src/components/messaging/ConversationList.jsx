@@ -13,12 +13,12 @@
 
 import { useState } from 'react';
 
-function ConversationList({ conversations, currentUserId, onSelectConversation }) {
+function ConversationList({ conversations, currentUserId, onSelectConversation, variant = 'marketplace' }) {
   const [searchQuery, setSearchQuery] = useState('');
 
   const filteredConversations = conversations.filter((conv) => {
     const otherUserName = currentUserId === conv.clientId ? conv.freelancerName : conv.clientName;
-    const subject = conv.subject || '';
+    const subject = [conv.subject, ...(conv.commissions ?? []).map((item) => item.title)].join(' ');
     const query = searchQuery.toLowerCase();
     return (
       (otherUserName || '').toLowerCase().includes(query) ||
@@ -72,7 +72,9 @@ function ConversationList({ conversations, currentUserId, onSelectConversation }
             <p className="text-warm-500">
               {searchQuery
                 ? 'No encontramos conversaciones que coincidan con tu búsqueda.'
-                : 'Cuando comiences una comisión, verás tus conversaciones aquí.'}
+                : variant === 'unid'
+                  ? 'Cuando envíes o recibas un mensaje institucional, verás la conversación aquí.'
+                  : 'Cuando comiences una comisión, verás tus conversaciones aquí.'}
             </p>
           </div>
         ) : (
@@ -83,9 +85,7 @@ function ConversationList({ conversations, currentUserId, onSelectConversation }
                   ? { name: conv.freelancerName, avatar: conv.freelancerAvatar }
                   : { name: conv.clientName, avatar: conv.clientAvatar };
 
-              // ── FIX: conv.messages puede venir vacío ──────────────
-              const messages = conv.messages ?? [];
-              const lastMessage = messages.length > 0 ? messages[messages.length - 1] : null;
+              const lastMessage = conv.lastPreview ?? (conv.messages ?? []).at(-1) ?? null;
               const isUnread = conv.unreadCount > 0;
 
               // Texto de preview con manejo de todos los casos:
@@ -95,8 +95,8 @@ function ConversationList({ conversations, currentUserId, onSelectConversation }
                 const prefix = lastMessage.senderId === currentUserId ? 'Tú: ' : '';
                 if (lastMessage.text && lastMessage.text.trim() !== '') {
                   previewText = `${prefix}${lastMessage.text}`;
-                } else if (lastMessage.files && lastMessage.files.length > 0) {
-                  previewText = `${prefix}📎 Imagen adjunta`;
+                } else if (lastMessage.hasAttachment || lastMessage.files?.length > 0) {
+                  previewText = `${prefix}📎 Archivo adjunto`;
                 } else {
                   previewText = `${prefix}(mensaje vacío)`;
                 }

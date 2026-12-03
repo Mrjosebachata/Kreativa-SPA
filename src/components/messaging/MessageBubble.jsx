@@ -17,7 +17,7 @@
  * @param {boolean}  props.isOwn   - Si es mensaje propio (true) o del otro (false)
  * @param {number}   props.currentUserId - ID del usuario actual
  */
-function MessageBubble({ message, isOwn, currentUserId }) {
+function MessageBubble({ message, isOwn, currentUserId, onRetry }) {
   
   /**
    * Convierte un timestamp en un string legible
@@ -74,7 +74,33 @@ function MessageBubble({ message, isOwn, currentUserId }) {
           }`}
         >
           <p className="text-sm leading-relaxed">{message.text}</p>
+          {message.commissionId && (
+            <p className="mt-2 border-t border-current/20 pt-2 text-xs font-semibold">
+              Estado de esta solicitud: {{
+                pending: 'Pendiente',
+                accepted: 'Aceptada',
+                in_progress: 'En progreso',
+                delivered: 'Entregada',
+                completed: 'Completada',
+                cancelled: 'Cancelada',
+              }[message.commissionStatus] ?? 'Sin actualizar'}
+            </p>
+          )}
         </div>
+
+        {isOwn && message.deliveryState === 'failed' && onRetry && (
+          <button type="button" onClick={onRetry} className="text-xs text-red-700 underline px-3">
+            No se enviaron los adjuntos. Reintentar este mensaje
+          </button>
+        )}
+        {isOwn && message.deliveryState === 'pending' && onRetry && (
+          <button type="button" onClick={onRetry} className="text-xs text-warm-600 underline px-3">
+            Adjuntos pendientes de confirmar. Reintentar
+          </button>
+        )}
+        {isOwn && message.deliveryState !== 'ready' && !onRetry && (
+          <span className="text-xs text-warm-500 px-3">Adjuntos pendientes de confirmar</span>
+        )}
 
         {/* Archivos/imágenes adjuntos */}
         {message.files && message.files.length > 0 && (

@@ -27,9 +27,18 @@ function normalizeText(value = '') {
  * @param {import('../data/mockData').Gig[]} props.gigs                   - Lista completa de servicios
  * @param {string}                           props.searchQuery             - Término de búsqueda activo
  * @param {string}                           props.activeCategory          - Categoría seleccionada
+ * @param {string[]}                         props.selectedTags            - Etiquetas seleccionadas
+ * @param {'relevance'|'featured'|'popular'} props.sortMode                - Orden del catálogo
  * @param {Function}                         props.onSelectFreelancer      - Callback al seleccionar un gig
  */
-function MasonryGrid({ gigs, searchQuery, activeCategory, onSelectFreelancer }) {
+function MasonryGrid({
+  gigs,
+  searchQuery,
+  activeCategory,
+  selectedTags = [],
+  sortMode = 'relevance',
+  onSelectFreelancer,
+}) {
   // Lista de gigs filtrados que se mostrarán en el grid
   const [filteredGigs, setFilteredGigs] = useState(gigs);
 
@@ -45,6 +54,16 @@ function MasonryGrid({ gigs, searchQuery, activeCategory, onSelectFreelancer }) 
       result = result.filter((gig) => gig.category === activeCategory);
     }
 
+    if (selectedTags.length > 0) {
+      result = result.filter((gig) =>
+        selectedTags.every((selectedTag) =>
+          (gig.tags ?? []).some(
+            (tag) => normalizeText(tag) === normalizeText(selectedTag)
+          )
+        )
+      );
+    }
+
     // — Filtro 2: por término de búsqueda ──────────────────────
     // Busca en: título, categoría, etiquetas y nombre del autor
     if (searchQuery && searchQuery.trim() !== '') {
@@ -58,8 +77,19 @@ function MasonryGrid({ gigs, searchQuery, activeCategory, onSelectFreelancer }) 
       );
     }
 
+    if (sortMode === 'featured') {
+      result = result.filter((gig) => gig.isFeatured);
+    } else if (sortMode === 'popular') {
+      result.sort((a, b) => {
+        const reviewDifference =
+          Number(b.author?.reviews ?? 0) - Number(a.author?.reviews ?? 0);
+        if (reviewDifference !== 0) return reviewDifference;
+        return Number(b.author?.rating ?? 0) - Number(a.author?.rating ?? 0);
+      });
+    }
+
     setFilteredGigs(result);
-  }, [gigs, searchQuery, activeCategory]);
+  }, [gigs, searchQuery, activeCategory, selectedTags, sortMode]);
 
   // ── Estado Vacío (sin resultados) ──────────────────────────────
   if (filteredGigs.length === 0) {
