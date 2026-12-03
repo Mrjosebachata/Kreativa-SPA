@@ -341,7 +341,16 @@ function UnidProfileSettingsPage({
           : [];
       const completedContactLinks = contactLinks
         .filter((item) => item.url?.trim())
-        .map((item) => ({ platform: item.platform.trim(), url: normalizeExternalUrl(item.url) }));
+        .map((item) => {
+          const platform = item.platform.trim();
+          return {
+            // La base de datos usa `label`; `platform` se conserva para que
+            // los perfiles y proyectos antiguos sigan siendo compatibles.
+            label: platform,
+            platform,
+            url: normalizeExternalUrl(item.url),
+          };
+        });
       const savedProfile = await saveCreativeProfile({
         publicName: form.publicName,
         fullBio: form.fullBio,
