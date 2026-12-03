@@ -773,7 +773,15 @@ export default function UnidPage() {
           <div className="text-left text-xs text-slate-500 sm:text-right">
             <p className="font-semibold text-[#03002E]">Asistencia o dudas</p>
             <p className="mt-1">Teléfono: 981 113 6893</p>
-            <p className="mt-1">Correo: </p>
+            <p className="mt-1">
+              Correo:{" "}
+              <a
+                href="mailto:kreativaunid@gmail.com"
+                className="text-[#C49A00] underline-offset-2 hover:underline"
+              >
+                kreativaunid@gmail.com
+              </a>
+            </p>
           </div>
         </div>
       </footer>
