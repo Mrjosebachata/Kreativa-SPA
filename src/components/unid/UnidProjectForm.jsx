@@ -11,6 +11,12 @@ const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_LINKS = 8;
 const MAX_COLLABORATORS = 8;
+
+function normalizeExternalUrl(value) {
+  const trimmed = value?.trim() || '';
+  if (!trimmed) return '';
+  return /^[a-z][a-z\d+.-]*:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+}
 let entryId = 0;
 
 function createEntryId(prefix) {
@@ -162,11 +168,12 @@ export default function UnidProjectForm({ onBack, onCreated, onUpdated, project 
       }
       uploadedImageUrls = await Promise.all(imageFiles.map((file) => uploadFile('service-images', file)));
       const allImageUrls = [...imageUrls, ...uploadedImageUrls].slice(0, MAX_IMAGES);
-      const cleanLinks = links.map((link) => ({ platform: link.platform?.trim(), url: link.url?.trim() })).filter((link) => link.platform && link.url);
-      const cleanCollaborators = collaborators.map((person) => ({ name: person.name?.trim(), contactUrl: person.contactUrl?.trim() || '' })).filter((person) => person.name);
+      const cleanLinks = links.map((link) => ({ platform: link.platform?.trim(), url: normalizeExternalUrl(link.url) })).filter((link) => link.platform && link.url);
+      const cleanCollaborators = collaborators.map((person) => ({ name: person.name?.trim(), contactUrl: normalizeExternalUrl(person.contactUrl) })).filter((person) => person.name);
       const savedProject = isEditing ? await updateUnidProject({
         id: project.id,
         ...form,
+        projectUrl: normalizeExternalUrl(form.projectUrl),
         coverUrl: allImageUrls[0],
         imageUrls: allImageUrls,
         links: cleanLinks,
@@ -174,6 +181,7 @@ export default function UnidProjectForm({ onBack, onCreated, onUpdated, project 
         tags: form.tags.split(',').map((tag) => tag.trim()).filter(Boolean),
       }) : await createUnidProject({
         ...form,
+        projectUrl: normalizeExternalUrl(form.projectUrl),
         coverUrl: allImageUrls[0],
         imageUrls: allImageUrls,
         links: cleanLinks,
@@ -217,14 +225,14 @@ export default function UnidProjectForm({ onBack, onCreated, onUpdated, project 
               </div>
               <p className="mt-2 text-xs text-slate-500">{imageUrls.length + imageFiles.length}/{MAX_IMAGES} imágenes seleccionadas.</p>
             </div>
-            <label className="block text-sm font-semibold">Enlace del proyecto <span className="font-normal text-slate-500">(opcional)</span><input type="url" value={form.projectUrl} onChange={update('projectUrl')} className="mt-2 w-full rounded-xl border border-[#03002E]/20 bg-white px-4 py-3 font-normal text-[#03002E] shadow-sm outline-none placeholder:text-slate-400 focus:border-[#FFC514] focus:ring-2 focus:ring-[#FFC514]/50" placeholder="https://behance.net/..." /></label>
+            <label className="block text-sm font-semibold">Enlace del proyecto <span className="font-normal text-slate-500">(opcional)</span><input type="text" inputMode="url" value={form.projectUrl} onChange={update('projectUrl')} className="mt-2 w-full rounded-xl border border-[#03002E]/20 bg-white px-4 py-3 font-normal text-[#03002E] shadow-sm outline-none placeholder:text-slate-400 focus:border-[#FFC514] focus:ring-2 focus:ring-[#FFC514]/50" placeholder="https://behance.net/..." /></label>
             <section className="rounded-2xl border border-[#D7E6F2] bg-[#F8FBFE] p-5">
               <div className="flex items-center justify-between gap-4"><div><h2 className="text-lg font-bold">Enlaces</h2><p className="mt-1 text-xs font-normal text-slate-500">Agrega enlaces relacionados con este proyecto.</p></div><button type="button" onClick={addLink} disabled={links.length >= MAX_LINKS} className="text-sm font-bold text-[#C49A00] disabled:opacity-40">+ Agregar enlace</button></div>
-              {links.length > 0 && <div className="mt-4 space-y-3">{links.map((link, index) => <div key={link.id} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"><input value={link.platform || ''} onChange={updateLink(link.id, 'platform')} className="w-full rounded-xl border border-[#D0DFEC] bg-white px-4 py-3 text-sm text-[#03002E] outline-none focus:border-[#FFC514]" placeholder="Behance, GitHub..." aria-label={`Nombre del enlace ${index + 1}`} /><input type="url" value={link.url || ''} onChange={updateLink(link.id, 'url')} className="w-full rounded-xl border border-[#D0DFEC] bg-white px-4 py-3 text-sm text-[#03002E] outline-none focus:border-[#FFC514]" placeholder="https://..." aria-label={`URL del enlace ${index + 1}`} /><button type="button" onClick={() => removeLink(link.id)} className="px-2 text-xl font-bold text-red-500" aria-label={`Eliminar enlace ${index + 1}`}>×</button></div>)}</div>}
+              {links.length > 0 && <div className="mt-4 space-y-3">{links.map((link, index) => <div key={link.id} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"><input value={link.platform || ''} onChange={updateLink(link.id, 'platform')} className="w-full rounded-xl border border-[#D0DFEC] bg-white px-4 py-3 text-sm text-[#03002E] outline-none focus:border-[#FFC514]" placeholder="Behance, GitHub..." aria-label={`Nombre del enlace ${index + 1}`} /><input type="text" inputMode="url" value={link.url || ''} onChange={updateLink(link.id, 'url')} className="w-full rounded-xl border border-[#D0DFEC] bg-white px-4 py-3 text-sm text-[#03002E] outline-none focus:border-[#FFC514]" placeholder="https://..." aria-label={`URL del enlace ${index + 1}`} /><button type="button" onClick={() => removeLink(link.id)} className="px-2 text-xl font-bold text-red-500" aria-label={`Eliminar enlace ${index + 1}`}>×</button></div>)}</div>}
             </section>
             <section className="rounded-2xl border border-[#D7E6F2] bg-[#F8FBFE] p-5">
               <div className="flex items-center justify-between gap-4"><div><h2 className="text-lg font-bold">Personas que trabajaron en el proyecto</h2><p className="mt-1 text-xs font-normal text-slate-500">Agrega colaboradores y un contacto opcional.</p></div><button type="button" onClick={addCollaborator} disabled={collaborators.length >= MAX_COLLABORATORS} className="text-sm font-bold text-[#C49A00] disabled:opacity-40">+ Agregar persona</button></div>
-              {collaborators.length > 0 && <div className="mt-4 space-y-3">{collaborators.map((person, index) => <div key={person.id} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"><input required value={person.name || ''} onChange={updateCollaborator(person.id, 'name')} className="w-full rounded-xl border border-[#D0DFEC] bg-white px-4 py-3 text-sm text-[#03002E] outline-none focus:border-[#FFC514]" placeholder="Nombre del colaborador" aria-label={`Nombre del colaborador ${index + 1}`} /><input type="url" value={person.contactUrl || ''} onChange={updateCollaborator(person.id, 'contactUrl')} className="w-full rounded-xl border border-[#D0DFEC] bg-white px-4 py-3 text-sm text-[#03002E] outline-none focus:border-[#FFC514]" placeholder="Enlace de contacto (opcional)" aria-label={`Contacto del colaborador ${index + 1}`} /><button type="button" onClick={() => removeCollaborator(person.id)} className="px-2 text-xl font-bold text-red-500" aria-label={`Eliminar colaborador ${index + 1}`}>×</button></div>)}</div>}
+              {collaborators.length > 0 && <div className="mt-4 space-y-3">{collaborators.map((person, index) => <div key={person.id} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"><input required value={person.name || ''} onChange={updateCollaborator(person.id, 'name')} className="w-full rounded-xl border border-[#D0DFEC] bg-white px-4 py-3 text-sm text-[#03002E] outline-none focus:border-[#FFC514]" placeholder="Nombre del colaborador" aria-label={`Nombre del colaborador ${index + 1}`} /><input type="text" inputMode="url" value={person.contactUrl || ''} onChange={updateCollaborator(person.id, 'contactUrl')} className="w-full rounded-xl border border-[#D0DFEC] bg-white px-4 py-3 text-sm text-[#03002E] outline-none focus:border-[#FFC514]" placeholder="Enlace de contacto (opcional)" aria-label={`Contacto del colaborador ${index + 1}`} /><button type="button" onClick={() => removeCollaborator(person.id)} className="px-2 text-xl font-bold text-red-500" aria-label={`Eliminar colaborador ${index + 1}`}>×</button></div>)}</div>}
             </section>
             {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
             <button type="submit" disabled={isSaving} className="w-full rounded-xl bg-[#03002E] px-5 py-3 font-bold text-white transition hover:bg-[#17114F] disabled:opacity-60">{isSaving ? (isEditing ? 'Guardando...' : 'Publicando...') : (isEditing ? 'Guardar cambios' : 'Publicar proyecto')}</button>
