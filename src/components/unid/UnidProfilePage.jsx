@@ -1,13 +1,17 @@
 import { useEffect, useState } from 'react';
 import { fetchCreativeProfile } from '../../../lib/api/creativeProfile';
+import { deleteUnidProject } from '../../../lib/api/unidProjects';
 import UnidStudentPortfolio from './UnidStudentPortfolio';
 
-export default function UnidProfilePage({ profile, user, projects, onBack, onEditProject, onCreateProject }) {
+export default function UnidProfilePage({ profile, user, projects, onBack, onEditProject, onDeleteProject, onCreateProject }) {
   const displayName = profile?.full_name || user?.user_metadata?.full_name || 'Estudiante UNID';
   const initial = displayName.charAt(0).toUpperCase();
   const [creativeProfile, setCreativeProfile] = useState(null);
   const [activeTab, setActiveTab] = useState('about');
   const [isLoading, setIsLoading] = useState(true);
+  const [projectToDelete, setProjectToDelete] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
   useEffect(() => {
     let mounted = true;
@@ -30,6 +34,21 @@ export default function UnidProfilePage({ profile, user, projects, onBack, onEdi
     Implementando: 'bg-[#FFF1B8] text-[#927000]',
     Completado: 'bg-green-100 text-green-700',
   }[status] || 'bg-blue-100 text-blue-700');
+
+  const handleDelete = async () => {
+    if (!projectToDelete || isDeleting) return;
+    setIsDeleting(true);
+    setDeleteError('');
+    try {
+      await deleteUnidProject(projectToDelete.id);
+      onDeleteProject?.(projectToDelete.id);
+      setProjectToDelete(null);
+    } catch (error) {
+      setDeleteError(error.message || 'No se pudo eliminar el proyecto.');
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   return (
     <main className="min-h-screen bg-[#F8F4EF] pb-20 text-[#03002E]">
@@ -85,10 +104,11 @@ export default function UnidProfilePage({ profile, user, projects, onBack, onEdi
               <h2 className="text-3xl font-bold">Proyectos UNID</h2>
               <button type="button" onClick={onCreateProject} className="rounded-full bg-[#FFC514] px-5 py-2.5 text-sm font-bold text-[#03002E] transition hover:bg-[#FFD64D]">+ Crear proyecto</button>
             </div>
-            {studentProjects.length ? <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{studentProjects.map((project) => <article key={project.id} className="min-w-0 overflow-hidden rounded-2xl border border-[#FFC514]/50"><img src={project.image} alt={project.title} className="aspect-[4/3] w-full object-cover" /><div className="min-w-0 p-4"><p className="break-words text-xs font-bold uppercase tracking-wide text-[#FFC514]">{project.category}</p><span className={`mt-2 inline-flex max-w-full break-words rounded-full px-2 py-1 text-[11px] font-bold ${statusClass(project.status)}`}>{project.status || 'En proceso'}</span><h3 className="mt-2 break-words font-bold">{project.title}</h3><p className="mt-2 break-words text-sm leading-6 text-[#D8D5E7]">{project.description}</p><div className="mt-4 flex flex-wrap items-center gap-3">{project.projectUrl && <a href={project.projectUrl} target="_blank" rel="noreferrer" className="text-sm font-bold text-[#FFC514] hover:underline">Ver proyecto ↗</a>}<button type="button" onClick={() => onEditProject?.(project)} className="rounded-full bg-[#FFC514] px-3 py-1.5 text-xs font-bold text-[#03002E] transition hover:bg-[#FFD64D]">Editar</button></div></div></article>)}</div> : <p className="mt-8 rounded-2xl border border-[#FFC514]/50 p-8 text-center text-[#B8B5C8]">Este estudiante todavía no ha publicado proyectos.</p>}
+            {studentProjects.length ? <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{studentProjects.map((project) => <article key={project.id} className="min-w-0 overflow-hidden rounded-2xl border border-[#FFC514]/50"><img src={project.image} alt={project.title} className="aspect-[4/3] w-full object-cover" /><div className="min-w-0 p-4"><p className="break-words text-xs font-bold uppercase tracking-wide text-[#FFC514]">{project.category}</p><span className={`mt-2 inline-flex max-w-full break-words rounded-full px-2 py-1 text-[11px] font-bold ${statusClass(project.status)}`}>{project.status || 'En proceso'}</span><h3 className="mt-2 break-words font-bold">{project.title}</h3><p className="mt-2 break-words text-sm leading-6 text-[#D8D5E7]">{project.description}</p><div className="mt-4 flex flex-wrap items-center gap-3">{project.projectUrl && <a href={project.projectUrl} target="_blank" rel="noreferrer" className="text-sm font-bold text-[#FFC514] hover:underline">Ver proyecto ↗</a>}<button type="button" onClick={() => onEditProject?.(project)} className="rounded-full bg-[#FFC514] px-3 py-1.5 text-xs font-bold text-[#03002E] transition hover:bg-[#FFD64D]">Editar</button><button type="button" onClick={() => { setDeleteError(''); setProjectToDelete(project); }} aria-label={`Eliminar proyecto ${project.title}`} title="Eliminar proyecto" className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#FFC514] text-[#FFC514] transition hover:bg-[#FFC514] hover:text-[#03002E]"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4" aria-hidden="true"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M19 6l-1 14H6L5 6" /><path d="M10 11v5M14 11v5" /></svg></button></div></div></article>)}</div> : <p className="mt-8 rounded-2xl border border-[#FFC514]/50 p-8 text-center text-[#B8B5C8]">Este estudiante todavía no ha publicado proyectos.</p>}
           </section>
         )}
       </div>
+      {projectToDelete && <div className="fixed inset-0 z-[70] flex items-center justify-center bg-[#03002E]/70 px-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !isDeleting) setProjectToDelete(null); }}><div role="dialog" aria-modal="true" aria-labelledby="delete-project-title" className="w-full max-w-md rounded-3xl border border-[#FFC514]/50 bg-[#03002E] p-7 text-[#F8F4EF] shadow-2xl"><div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#FFC514] text-[#03002E]"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-7 w-7" aria-hidden="true"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M19 6l-1 14H6L5 6" /><path d="M10 11v5M14 11v5" /></svg></div><h2 id="delete-project-title" className="mt-5 text-center text-2xl font-bold">¿Eliminar proyecto?</h2><p className="mt-3 text-center leading-6 text-[#D8D5E7]">Se eliminará <strong className="text-[#FFC514]">{projectToDelete.title}</strong> y toda la información relacionada de tu apartado UNID. Esta acción no se puede deshacer.</p>{deleteError && <p role="alert" className="mt-4 rounded-xl bg-red-500/20 p-3 text-sm text-red-100">{deleteError}</p>}<div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end"><button type="button" disabled={isDeleting} onClick={() => setProjectToDelete(null)} className="rounded-full border border-white/30 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-white/10 disabled:opacity-50">Cancelar</button><button type="button" disabled={isDeleting} onClick={handleDelete} className="rounded-full bg-[#FFC514] px-5 py-2.5 text-sm font-bold text-[#03002E] transition hover:bg-[#FFD64D] disabled:cursor-wait disabled:opacity-60">{isDeleting ? 'Eliminando...' : 'Sí, eliminar proyecto'}</button></div></div></div>}
     </main>
   );
 }

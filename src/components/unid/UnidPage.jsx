@@ -417,6 +417,9 @@ export default function UnidPage() {
           user={user}
           projects={projects}
           onEditProject={(project) => { setEditingProject(project); setProfileSection('edit-project'); }}
+          onDeleteProject={(projectId) => {
+            setProjects((current) => current.filter((item) => item.id !== projectId));
+          }}
           onCreateProject={() => setProfileSection('create-project')}
           onBack={() => {
             setProfileSection(null);
