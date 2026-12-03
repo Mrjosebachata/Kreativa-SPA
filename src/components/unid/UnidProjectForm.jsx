@@ -160,6 +160,10 @@ export default function UnidProjectForm({ onBack, onCreated, onUpdated, project 
   const submit = async (event) => {
     event.preventDefault();
     setError('');
+    if (form.description.trim().length < 20) {
+      setError('Describe el proyecto. Escribe al menos 20 caracteres.');
+      return;
+    }
     setIsSaving(true);
     let uploadedImageUrls = [];
     try {
@@ -195,7 +199,10 @@ export default function UnidProjectForm({ onBack, onCreated, onUpdated, project 
       if (uploadedImageUrls.length) {
         try { await removePublicFiles('service-images', uploadedImageUrls); } catch (cleanupError) { console.error('No se pudieron limpiar las imágenes:', cleanupError); }
       }
-      setError(saveError?.message || `No se pudo ${isEditing ? 'guardar el proyecto' : 'publicar el proyecto'}.`);
+      const errorMessage = /unid_projects_description_check/i.test(saveError?.message || '')
+        ? 'Describe el proyecto. Escribe al menos 20 caracteres.'
+        : saveError?.message || `No se pudo ${isEditing ? 'guardar el proyecto' : 'publicar el proyecto'}.`;
+      setError(errorMessage);
     } finally {
       setIsSaving(false);
     }
