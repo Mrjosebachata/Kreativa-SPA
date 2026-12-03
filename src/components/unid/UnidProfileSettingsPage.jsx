@@ -38,9 +38,15 @@ function isValidImage(file) {
   );
 }
 
+function normalizeExternalUrl(value) {
+  const trimmed = value?.trim() || '';
+  if (!trimmed) return '';
+  return /^[a-z][a-z\d+.-]*:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+}
+
 function isValidContactUrl(value) {
   try {
-    const url = new URL(value);
+    const url = new URL(normalizeExternalUrl(value));
     return ['http:', 'https:'].includes(url.protocol);
   } catch {
     return false;
@@ -301,7 +307,7 @@ function UnidProfileSettingsPage({
       return 'Escribe el nombre de la red social o plataforma para cada enlace.';
     }
     if (completedContactLinks.some((item) => !isValidContactUrl(item.url))) {
-      return 'Revisa tus enlaces de contacto: deben comenzar con https:// o http://.';
+      return 'Revisa tus enlaces de contacto: escribe una URL válida, por ejemplo https://github.com/usuario.';
     }
     return null;
   };
@@ -335,7 +341,7 @@ function UnidProfileSettingsPage({
           : [];
       const completedContactLinks = contactLinks
         .filter((item) => item.url?.trim())
-        .map((item) => ({ platform: item.platform.trim(), url: item.url.trim() }));
+        .map((item) => ({ platform: item.platform.trim(), url: normalizeExternalUrl(item.url) }));
       const savedProfile = await saveCreativeProfile({
         publicName: form.publicName,
         fullBio: form.fullBio,
@@ -647,7 +653,8 @@ function UnidProfileSettingsPage({
                         aria-label="Nombre de la red social o plataforma"
                       />
                       <input
-                        type="url"
+                        type="text"
+                        inputMode="url"
                         value={link.url}
                         onChange={(event) => updateContactLink(index, 'url', event.target.value)}
                         placeholder="https://tu-enlace.com"
