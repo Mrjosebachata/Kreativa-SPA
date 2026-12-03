@@ -348,6 +348,23 @@ function Navbar({
                       </svg>
                       {isFreelancer ? 'Configurar perfil creativo' : 'Convertirme en freelancer'}
                     </button>}
+                    {!isUnidStudent && <button
+                      type="button"
+                      role="menuitem"
+                      onClick={handlePublishService}
+                      className="mt-1 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-warm-700 transition-colors hover:bg-warm-100 hover:text-warm-900"
+                    >
+                      <svg
+                        className="h-4 w-4 text-warm-500"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        aria-hidden="true"
+                      >
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 5v14M5 12h14" />
+                      </svg>
+                      Publicar servicio
+                    </button>}
                     <button
                       type="button"
                       role="menuitem"
@@ -427,15 +444,6 @@ function Navbar({
               </>
             )}
 
-            {isAuthenticated && !isUnidStudent && <button
-              type="button"
-              className="inline-flex transform items-center gap-1.5 rounded-xl bg-brand px-4 py-2 text-sm font-bold text-black shadow-sm transition-all duration-200 hover:bg-brand-dark active:scale-95"
-              onClick={handlePublishService}
-            >
-              <span className="hidden sm:inline">Publicar Servicio</span>
-              <span className="text-lg leading-none sm:hidden">+</span>
-            </button>}
-
             <button
               type="button"
               onClick={() => setMobileMenu((isOpen) => !isOpen)}
@@ -511,6 +519,22 @@ function Navbar({
             {isAuthenticated ? (
               <div className="rounded-xl bg-cream-100 p-3">
                 <AccountSummary />
+                {!isUnidStudent && <button
+                  type="button"
+                  onClick={handlePublishService}
+                  className="mt-3 flex w-full items-center gap-2 rounded-lg border border-brand/40 bg-brand px-3 py-2 text-left text-sm font-bold text-black transition hover:bg-brand-light"
+                >
+                  <svg
+                    className="h-4 w-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 5v14M5 12h14" />
+                  </svg>
+                  Publicar servicio
+                </button>}
                 {!isUnidStudent && <button
                   type="button"
                   onClick={handleConfigureProfile}

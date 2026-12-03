@@ -6,11 +6,11 @@ const SORT_OPTIONS = [
   { value: 'popular', label: 'Popularidad' },
 ];
 
-function Chevron({ open = false }) {
+function Chevron({ open = false, className = '' }) {
   return (
     <svg
       aria-hidden="true"
-      className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`}
+      className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''} ${className}`}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -45,7 +45,7 @@ function FilterButton({ children, icon: Icon, open, onClick, active = false, ari
       onClick={onClick}
       aria-expanded={open}
       aria-label={ariaLabel}
-      className={`inline-flex h-11 shrink-0 items-center justify-between gap-3 rounded-lg border px-3.5 text-sm font-semibold shadow-[0_4px_18px_rgba(0,0,0,0.16)] transition-colors focus:outline-none focus:ring-2 focus:ring-brand/40 ${
+      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border px-0 text-sm font-semibold shadow-[0_4px_18px_rgba(0,0,0,0.16)] transition-colors focus:outline-none focus:ring-2 focus:ring-brand/40 sm:h-11 sm:w-auto sm:justify-between sm:gap-3 sm:px-3.5 ${
         active
           ? 'border-brand/70 bg-brand/10 text-brand'
           : 'border-warm-200 bg-warm-50/80 text-warm-800 hover:border-brand/60 hover:text-brand'
@@ -53,9 +53,9 @@ function FilterButton({ children, icon: Icon, open, onClick, active = false, ari
     >
       <span className="flex items-center gap-2">
         <Icon />
-        {children}
+        <span className="hidden sm:inline">{children}</span>
       </span>
-      <Chevron open={open} />
+      <Chevron open={open} className="hidden sm:block" />
     </button>
   );
 }
@@ -63,7 +63,7 @@ function FilterButton({ children, icon: Icon, open, onClick, active = false, ari
 function CategoryButtons({ categories, activeCategory, onCategoryChange, className = '' }) {
   return (
     <div
-      className={`flex items-center gap-2 overflow-x-auto py-2 hide-scrollbar ${className}`}
+      className={`flex items-center gap-1.5 overflow-x-auto py-1.5 hide-scrollbar sm:gap-2 sm:py-2 ${className}`}
       role="tablist"
       aria-label="Filtrar por categoría"
     >
@@ -78,9 +78,11 @@ function CategoryButtons({ categories, activeCategory, onCategoryChange, classNa
             aria-label={`Filtrar: ${category}`}
             className={`
               flex-shrink-0 flex items-center gap-1.5
-              px-4 py-2 rounded-full
+              px-2.5 py-1.5 rounded-full
+              sm:px-4 sm:py-2
               whitespace-nowrap
-              text-sm font-medium
+              text-xs font-medium
+              sm:text-sm
               transition-all duration-200
               active:scale-95 transform
               focus:outline-none focus:ring-2 focus:ring-brand/30
@@ -218,7 +220,7 @@ function CategoryFilter({
           />
         </div>
       ) : (
-        <div className="mx-auto flex max-w-7xl items-center gap-6 px-4 py-1 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-1 sm:gap-6 sm:px-6 lg:px-8">
           <div className="relative shrink-0">
             <FilterButton
               icon={TagIcon}
