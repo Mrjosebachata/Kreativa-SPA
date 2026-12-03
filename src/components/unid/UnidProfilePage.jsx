@@ -85,17 +85,12 @@ export default function UnidProfilePage({ profile, user, projects, onBack, onEdi
           <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.4fr)]">
             <section className="rounded-3xl bg-[#03002E] p-7 text-[#F8F4EF] shadow-lg sm:p-9">
               <h2 className="text-3xl font-bold">Información</h2>
-              <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                <div className="rounded-2xl bg-white/10 p-4">
-                  <p className="text-xs font-bold uppercase tracking-wide text-[#FFC514]">Carrera</p>
-                  <p className="mt-2 break-words text-base font-semibold text-[#F8F4EF]">{formatCareerName(career)}</p>
-                </div>
-                <div className="rounded-2xl bg-white/10 p-4">
-                  <p className="text-xs font-bold uppercase tracking-wide text-[#FFC514]">Nivel académico</p>
-                  <p className="mt-2 break-words text-base font-semibold text-[#F8F4EF]">{academicLevel}</p>
-                </div>
-              </div>
               <p className="mt-8 whitespace-pre-line text-lg leading-relaxed text-[#E4E2F3]">{creativeProfile?.fullBio || 'Este estudiante todavía no ha agregado una descripción de su perfil.'}</p>
+              <div className="mt-8 border-t border-[#FFC514]/30 pt-7 text-lg leading-relaxed text-[#E4E2F3]">
+                <p><strong className="font-bold text-[#FFC514]">Carrera:</strong> {formatCareerName(career)}</p>
+                <p className="mt-2"><strong className="font-bold text-[#FFC514]">Nivel académico:</strong> {academicLevel}</p>
+                <p className="mt-2"><strong className="font-bold text-[#FFC514]">Proyectos publicados:</strong> {studentProjects.length}</p>
+              </div>
               <div className="mt-10 border-t border-[#FFC514]/30 pt-7">
                 <h3 className="text-lg font-bold uppercase tracking-wide text-[#FFC514]">Habilidades</h3>
                 <div className="mt-4 flex flex-wrap gap-2">{skills.length ? skills.map((skill) => <span key={skill} className="rounded-full bg-[#FFC514] px-3 py-1.5 text-sm font-bold text-[#03002E]">{skill}</span>) : <span className="text-[#B8B5C8]">Aún no hay habilidades agregadas.</span>}</div>

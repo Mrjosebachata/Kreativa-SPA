@@ -87,13 +87,14 @@ export default function UnidStudentProfile({ project, projects, onBack, onOpenPr
               <section className="rounded-3xl bg-[#03002E] p-7 text-[#F8F4EF] shadow-lg sm:p-9">
                 <h2 className="text-3xl font-bold text-[#FFC514]">Información</h2>
                 <p className="mt-8 whitespace-pre-line text-lg leading-relaxed text-[#E4E2F3]">{student.bio}</p>
+                <div className="mt-8 border-t border-[#FFC514]/30 pt-7 text-lg leading-relaxed text-[#E4E2F3]">
+                  <p><strong className="font-bold text-[#FFC514]">Carrera:</strong> {student.career ? formatCareerName(student.career) : 'No especificada'}</p>
+                  <p className="mt-2"><strong className="font-bold text-[#FFC514]">Nivel académico:</strong> {student.quarter ? (String(student.quarter) === 'Maestría' ? 'Maestría' : `${student.quarter}º cuatrimestre`) : 'No especificado'}</p>
+                  <p className="mt-2"><strong className="font-bold text-[#FFC514]">Proyectos publicados:</strong> {studentProjects.length}</p>
+                </div>
                 <div className="mt-10 border-t border-[#FFC514]/30 pt-7">
                   <h3 className="text-lg font-bold uppercase tracking-wide text-[#FFC514]">Habilidades</h3>
                   <div className="mt-4 flex flex-wrap gap-2">{student.skills.length ? student.skills.map((skill) => <span key={skill} className="rounded-full bg-[#FFC514] px-3 py-1.5 text-sm font-bold text-[#03002E]">{skill}</span>) : <span className="text-[#B8B5C8]">Aún no hay habilidades agregadas.</span>}</div>
-                </div>
-                <div className="mt-10 border-t border-[#FFC514]/30 pt-7">
-                  <h3 className="text-lg font-bold uppercase tracking-wide text-[#FFC514]">Información académica</h3>
-                  <div className="mt-4 space-y-2 text-sm text-[#E4E2F3]"><p><strong className="text-white">Carrera:</strong> {student.career ? formatCareerName(student.career) : 'No especificada'}</p><p><strong className="text-white">Nivel:</strong> {student.quarter ? (String(student.quarter) === 'Maestría' ? 'Maestría' : `${student.quarter}º cuatrimestre`) : 'No especificado'}</p><p><strong className="text-white">Proyectos publicados:</strong> {studentProjects.length}</p></div>
                 </div>
                 {student.contactLinks.length > 0 && <div className="mt-10 border-t border-[#FFC514]/30 pt-7"><h3 className="text-lg font-bold uppercase tracking-wide text-[#FFC514]">Contacto y redes</h3><div className="mt-4 flex flex-wrap gap-3">{student.contactLinks.map((link) => <a key={`${link.platform}-${link.url}`} href={link.url} target="_blank" rel="noreferrer" className="font-semibold text-[#FFC514] underline-offset-4 hover:underline">{displayLinkName(link.platform)} ↗</a>)}</div></div>}
               </section>
