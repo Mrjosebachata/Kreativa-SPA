@@ -139,9 +139,11 @@ export default function PrivateFreelancerDashboard({ userId, onOpenChat }) {
           ? { ...commission, status: 'completed', is_archived: true }
           : commission),
       }));
+      return true;
     } catch (archiveError) {
       console.error('Error archivando la comisión:', archiveError);
       setError('No se pudo quitar la comisión del tablero. Intenta nuevamente.');
+      return false;
     } finally {
       setArchivingCommissionId(null);
     }
@@ -159,21 +161,23 @@ export default function PrivateFreelancerDashboard({ userId, onOpenChat }) {
 
   const handleArchiveCommission = (commissionId) => {
     setConfirmation({
-      type: 'archive',
+      type: 'remove',
       commissionId,
-      title: 'Quitar comisión del tablero',
-      message: 'La comisión seguirá guardada y aparecerá en Completados como archivada.',
-      actionLabel: 'Quitar del tablero',
+      needsArchive: true,
+      title: '¿Quieres eliminar este ticket?',
+      message: 'El ticket se quitará de tu tablero. El registro seguirá guardado en la base de datos.',
+      actionLabel: 'Sí, eliminar ticket',
     });
   };
 
   const handleHideCompletedCommission = (commissionId) => {
     setConfirmation({
-      type: 'hide',
+      type: 'remove',
       commissionId,
-      title: 'Eliminar de la vista',
-      message: 'Se ocultará del SPA, pero el registro no se borrará de la base de datos.',
-      actionLabel: 'Eliminar de la vista',
+      needsArchive: false,
+      title: '¿Quieres eliminar este ticket?',
+      message: 'El ticket se quitará de tu tablero. El registro seguirá guardado en la base de datos.',
+      actionLabel: 'Sí, eliminar ticket',
     });
   };
 
@@ -182,9 +186,9 @@ export default function PrivateFreelancerDashboard({ userId, onOpenChat }) {
     const action = confirmation;
     setConfirmation(null);
 
-    if (action.type === 'archive') {
-      await archiveCommission(action.commissionId);
-      return;
+    if (action.type === 'remove' && action.needsArchive) {
+      const archived = await archiveCommission(action.commissionId);
+      if (!archived) return;
     }
 
     hideCompletedCommission(action.commissionId);
