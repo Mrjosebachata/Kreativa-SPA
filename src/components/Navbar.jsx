@@ -444,6 +444,14 @@ function Navbar({
               </>
             )}
 
+            {isAuthenticated && !isUnidStudent && <button
+              type="button"
+              className="hidden transform items-center gap-1.5 rounded-xl bg-brand px-4 py-2 text-sm font-bold text-black shadow-sm transition-all duration-200 hover:bg-brand-dark active:scale-95 sm:inline-flex"
+              onClick={handlePublishService}
+            >
+              <span>Publicar Servicio</span>
+            </button>}
+
             <button
               type="button"
               onClick={() => setMobileMenu((isOpen) => !isOpen)}

@@ -4,9 +4,8 @@ function Footer() {
   const links = [
     { label: 'Acerca de', href: '#' },
     { label: 'Cómo funciona', href: '#' },
-    { label: 'Términos', href: '#' },
-    { label: 'Privacidad', href: '#' },
-    { label: 'Contacto', href: '#' },
+    { label: 'Términos y Privacidad', href: '#' },
+    { label: 'Contacto', href: 'mailto:kreativaunid@gmail.com' },
   ];
 
   return (
