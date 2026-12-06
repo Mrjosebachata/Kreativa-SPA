@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#121216">
+<meta name="description" content="Conoce Kreativa, el proyecto universitario que acerca el talento creativo a las personas que tienen una idea por realizar.">
+<title>Kreativa · Presentación del proyecto</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+:root{color-scheme:dark;--bg:#121216;--panel:#1c1c21;--line:#333139;--ink:#f7f7f3;--soft:#c2bec8;--lime:#d7ff3f;--lilac:#ca91fa;--max:1168px;font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+*,*:before,*:after{box-sizing:border-box}body{margin:0;font-size:1rem}a{color:inherit}svg{display:block;max-width:100%}h1,h2,h3,p{margin:0}p{color:var(--soft);line-height:1.65}.wrap{width:min(var(--max),calc(100% - 2rem));margin-inline:auto}.skip{position:absolute;top:.5rem;left:.5rem;z-index:5;padding:.8rem;background:var(--lime);color:#111;transform:translateY(-160%)}.skip:focus{transform:none}:focus-visible{outline:3px solid var(--lime);outline-offset:5px}.top{border-bottom:1px solid #29272d;background:#0f0f11}.top .wrap,.footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:.6rem;min-height:70px}.logo{display:inline-flex;align-items:center;gap:.5rem;font-weight:800;letter-spacing:.055em;font-size:clamp(.93rem,3vw,1.2rem);text-decoration:none;white-space:nowrap}.dot{border-radius:50%;width:.61rem;height:.61rem;background:var(--lime);box-shadow:0 0 14px #d7ff3f5c}.nav{display:flex;align-items:center;gap:clamp(.15rem,2.5vw,1.25rem)}.nav a{font-size:.82rem;font-weight:700;text-decoration:none;padding:.8rem .3rem;min-height:44px;display:grid;place-items:center;color:var(--soft)}.nav a:hover{color:var(--lime)}
+.hero{padding-block:clamp(2.5rem,7vw,6.2rem) clamp(1.7rem,5vw,4.7rem);display:grid;align-items:center;gap:clamp(1.8rem,4vw,4.3rem)}.label{display:inline-flex;align-items:center;gap:.52rem;font-size:.72rem;letter-spacing:.115em;text-transform:uppercase;font-weight:800;color:var(--lime);line-height:1.5}.label:before{content:"";width:1.18rem;height:1px;background:currentColor}.hero h1{margin:.85rem 0 1rem;font-size:clamp(2.72rem,6.1vw,5.6rem);line-height:.99;letter-spacing:-.067em;font-weight:800;text-wrap:balance}.hero h1 em{display:block;font-style:normal;color:var(--lilac)}.hero p{max-width:46ch;font-size:clamp(.98rem,1.65vw,1.13rem)}.chips{list-style:none;display:flex;padding:0;margin:1.45rem 0 0;gap:.42rem;flex-wrap:wrap}.chips li{border:1px solid #59456a;border-radius:100px;padding:.34rem .64rem;color:#e0b9fc;font-size:.72rem;font-weight:700}
+.visual{isolation:isolate;position:relative;min-width:0;overflow:hidden;aspect-ratio:1.35;background:radial-gradient(ellipse at 77% 5%,#352747 0%,#1e1927 45%,#17171b 80%);border-radius:1.15rem;border:1px solid #3a3243}.visual:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#c7a8df13 0 1px,transparent 1px 30px),repeating-linear-gradient(0deg,#c7a8df13 0 1px,transparent 1px 30px);mask-image:linear-gradient(#000,transparent 95%);z-index:-1}.visual svg{width:100%;height:100%}.visual .tag{position:absolute;left:clamp(.75rem,3vw,1.25rem);bottom:clamp(.65rem,3vw,1.15rem);color:#e5d7ef;font-size:.64rem;text-transform:uppercase;letter-spacing:.12em;font-weight:800}
+.band{border-block:1px solid #2a282f;background:#16161a}.section{padding-block:clamp(2.1rem,5vw,4.5rem)}.section h2{margin:.55rem 0 .7rem;font-size:clamp(1.9rem,4vw,3.1rem);line-height:1.08;letter-spacing:-.045em;text-wrap:balance}.intro{max-width:64ch}.features,.team,.resources{display:grid;gap:.65rem;margin:1.25rem 0 0;padding:0;list-style:none}.features li{border-top:1px solid #383540;padding:.9rem .1rem .35rem}.features b{display:block;margin-bottom:.3rem}.features p,.person p,.card p{font-size:.9rem}.step{color:var(--lilac);font-size:.7rem;font-weight:800;margin-bottom:.35rem;display:block;letter-spacing:.08em}.person{border:1px solid var(--line);border-radius:1rem;padding:.88rem 1rem;min-width:0}.person strong{display:block;overflow-wrap:anywhere}.person p{margin-top:.15rem}.person .id{font-variant-numeric:tabular-nums}.team-note{margin-top:.7rem;font-size:.83rem}.team-note a{text-underline-offset:.17em}
+.card{height:100%;min-height:88px;display:grid;grid-template-columns:2.55rem minmax(0,1fr) auto;gap:.7rem;align-items:center;padding:.85rem;border:1px solid var(--line);border-radius:1rem;background:var(--panel);text-decoration:none;min-width:0}.card h3{font-size:1rem;line-height:1.3;margin-bottom:.16rem}.card p{line-height:1.45}.card .symbol{display:grid;place-items:center;width:2.55rem;height:2.55rem;border-radius:.72rem;background:#332740;color:#e1b9ff}.symbol svg{width:1.27rem;height:1.27rem}.arrow{font-size:1.12rem;line-height:1;color:var(--lilac);padding-inline:.15rem}.card[href]:hover{border-color:var(--lilac);background:#25212d}.card.primary{background:var(--lime);border-color:var(--lime);color:#15170c}.card.primary p,.card.primary .arrow{color:#303719}.card.primary .symbol{background:#1d220d;color:var(--lime)}.card.primary:hover{background:#e6ff82;border-color:#e6ff82}.pending{background:#19191e}.pending .arrow{font-size:.59rem;color:#ded2e7;padding:.25rem .4rem;border-radius:5rem;border:1px solid #514558;white-space:nowrap}
+.footer{border-top:1px solid #2a282f;padding-block:.25rem}.footer p{font-size:.76rem;text-align:right}
+@media(min-width:580px){.wrap{width:min(var(--max),calc(100% - 3rem))}.resources,.team{grid-template-columns:repeat(2,minmax(0,1fr))}.features{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4rem}}
+@media(min-width:820px){.hero{grid-template-columns:1.02fr 1fr}.visual{aspect-ratio:1.19}.team{grid-template-columns:repeat(3,minmax(0,1fr))}.card{padding:1.13rem;gap:.85rem}.top .wrap,.footer .wrap{min-height:73px}}
+@media(max-width:360px){.nav a{font-size:.72rem}.card{gap:.48rem;padding:.7rem}.hero h1{font-size:2.48rem}}
+@media(prefers-reduced-motion:no-preference){.card[href],.nav a{transition:background-color .18s,color .18s,border-color .18s}}
+</style>
+</head>
+<body id="inicio">
+<svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden"><defs>
+<symbol id="i-app" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18m-11 7 2.5-2.5L10 11m4 5h3"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-2-13-4 16"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zm8 0v5h4M9 12h6m-6 4h6"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></symbol>
+</defs></svg>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header class="top"><div class="wrap">
+<a class="logo" href="#inicio" aria-label="Kreativa, inicio"><span class="dot" aria-hidden="true"></span>KREATIVA</a>
+<nav class="nav" aria-label="Secciones"><a href="#proyecto">Proyecto</a><a href="#equipo">Equipo</a><a href="#enlaces">Enlaces</a></nav>
+</div></header>
+<main id="contenido">
+<section class="hero wrap" aria-labelledby="titulo">
+  <div><span class="label">Presentación del proyecto</span>
+  <h1 id="titulo">Ideas reales.<em>Talento creativo.</em></h1>
+  <p>Kreativa es una aplicación web que ayuda a freelancers a mostrar sus portafolios y ofrecer sus servicios. Si tienes un proyecto en mente, puedes explorar su trabajo y contactar a quien pueda ayudarte a llevarlo a cabo.</p>
+  <ul class="chips" aria-label="Ejemplos de categorías"><li>Diseño</li><li>Ilustración</li><li>Fotografía</li><li>Desarrollo web</li></ul></div>
+  <div class="visual" aria-hidden="true">
+<svg viewBox="0 0 520 430" fill="none" preserveAspectRatio="xMidYMid slice">
+<defs><radialGradient id="g"><stop stop-color="#dcb0ff"/><stop offset="1" stop-color="#8c65f7"/></radialGradient><linearGradient id="k" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#e6ff8c"/><stop offset="1" stop-color="#a5dc23"/></linearGradient><linearGradient id="b" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#a18beb"/><stop offset="1" stop-color="#5d34b2"/></linearGradient></defs>
+<ellipse cx="260" cy="215" rx="199" ry="150" transform="rotate(-19 260 215)" stroke="#ac82dc" stroke-opacity=".38" stroke-dasharray="4 7"/>
+<ellipse cx="260" cy="215" rx="219" ry="114" transform="rotate(24 260 215)" stroke="#ac82dc" stroke-opacity=".25"/>
+<g transform="translate(61 112) rotate(-10 83 100)"><rect x="4" y="7" width="165" height="193" rx="17" fill="#0d0b13" opacity=".45"/><rect width="165" height="193" rx="17" fill="#211c2c" stroke="#6b5483"/><rect x="11" y="11" width="143" height="136" rx="11" fill="url(#b)"/><circle cx="118" cy="43" r="19" fill="#e8d3ff"/><path d="M12 130 53 74l26 31 24-18 50 41v11a8 8 0 0 1-8 8H19a8 8 0 0 1-8-8Z" fill="#332151"/><path d="m25 168 74 0" stroke="#bca8d5" stroke-width="6" stroke-linecap="round"/><path d="m25 180 43 0" stroke="#6a597c" stroke-width="4" stroke-linecap="round"/></g>
+<g transform="translate(296 134) rotate(12 80 97)"><rect x="4" y="7" width="162" height="185" rx="17" fill="#0d0b13" opacity=".48"/><rect width="162" height="185" rx="17" fill="#211c2c" stroke="#6b5483"/><rect x="11" y="11" width="140" height="126" rx="11" fill="url(#k)"/><path d="m58 52-21 22 21 22m46-44 21 22-21 22m-16-50-14 57" stroke="#252b19" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="m25 156 73 0" stroke="#bca8d5" stroke-width="6" stroke-linecap="round"/><path d="m25 170 42 0" stroke="#6a597c" stroke-width="4" stroke-linecap="round"/></g>
+<g transform="translate(169 58) rotate(-3 91 143)"><rect x="5" y="8" width="183" height="277" rx="19" fill="#0a0810" opacity=".51"/><rect width="183" height="277" rx="19" fill="#211c2c" stroke="#9c79bc" stroke-width="1.4"/><rect x="12" y="12" width="159" height="205" rx="13" fill="#302143"/><path d="M92 22v185M24 116h136" stroke="#9f74bf" stroke-opacity=".32"/><circle cx="91.5" cy="115" r="69" stroke="#b686de" stroke-opacity=".66" stroke-dasharray="3 5"/><circle cx="91.5" cy="115" r="52" stroke="#b686de" stroke-opacity=".4"/><path d="M92 50c7 37 28 58 65 65-37 7-58 28-65 65-7-37-28-58-65-65 37-7 58-28 65-65Z" fill="url(#g)"/><path d="M92 89c4 17 12 25 29 29-17 4-25 12-29 29-4-17-12-25-29-29 17-4 25-12 29-29Z" fill="#e8d4ff"/><path d="m24 239 94 0" stroke="#e3d1f2" stroke-width="7" stroke-linecap="round"/><path d="m24 256 60 0" stroke="#7d6d8f" stroke-width="4" stroke-linecap="round"/></g>
+<path d="M410 63v27m-13-13h26M104 334v25m-12-12h24" stroke="#d7ff3f" stroke-width="2.5" stroke-linecap="round"/><circle cx="450" cy="116" r="4" fill="#d7ff3f"/><circle cx="69" cy="75" r="4" fill="#ca91fa"/><circle cx="401" cy="368" r="5" fill="#ca91fa"/>
+</svg><span class="tag">Arte · Diseño · Tecnología</span>
+  </div>
+</section>
+<section class="band" id="proyecto"><div class="wrap section">
+<span class="label">01 / El proyecto</span><h2>¿Qué ofrece Kreativa?</h2>
+<p class="intro">Reúne en un solo lugar la búsqueda de servicios creativos, la consulta de perfiles y el inicio de una comisión. Su espacio UNID busca dar visibilidad a los portafolios de estudiantes de Diseño Gráfico e Ingeniería de Software y apoyar su preparación para futuras estadías empresariales.</p>
+<ol class="features"><li><span class="step">01</span><b>Explora servicios</b><p>Busca por palabra clave o filtra por disciplina.</p></li><li><span class="step">02</span><b>Conoce el trabajo</b><p>Revisa perfiles y portafolios antes de decidir.</p></li><li><span class="step">03</span><b>Solicita una comisión</b><p>Contacta al talento que encaje con lo que quieres hacer.</p></li></ol>
+</div></section>
+<section class="wrap section" id="equipo">
+<span class="label">02 / Créditos</span><h2>Quiénes hicieron Kreativa</h2><p class="intro">Equipo universitario que desarrolló la SPA.</p>
+<ul class="team">
+<li class="person"><strong>José Moises Rodríguez Aguilar</strong></li>
+<li class="person"><strong>Iván Alejandro Silveira Muñoz</strong></li>
+<li class="person"><strong>Victoria Isabella González Ponce</strong></li>
+</ul>
+</section>
+<section class="band" id="enlaces"><div class="wrap section">
+<span class="label">03 / Material de presentación</span><h2>Explora el proyecto</h2><p class="intro">Prueba la aplicación o consulta los materiales de la presentación.</p>
+<ul class="resources">
+<li><a class="card primary" href="https://kreativa-spa.vercel.app/"><span class="symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#i-app"/></svg></span><div><h3>Abrir la SPA</h3><p>Explora la aplicación en Vercel.</p></div><span class="arrow" aria-hidden="true">↗</span></a></li>
+<li><a class="card" href="https://github.com/Mrjosebachata/Kreativa-SPA"><span class="symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#i-code"/></svg></span><div><h3>Repositorio en GitHub</h3><p>Revisa el código y su historial.</p></div><span class="arrow" aria-hidden="true">↗</span></a></li>
+<!-- PROPOSAL_START -->
+<li><a class="card" href="./Propuesta-Kreativa.pdf"><span class="symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#i-doc"/></svg></span><div><h3>Propuesta del proyecto</h3><p>Consulta el documento en PDF.</p></div><span class="arrow" aria-hidden="true">↗</span></a></li>
+<!-- PROPOSAL_END -->
+<!-- VIDEO_START -->
+<li><div class="card pending"><span class="symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#i-play"/></svg></span><div><h3>Video testimonial</h3><p>El testimonio aún no está disponible.</p></div><span class="arrow">En edición</span></div></li>
+<!-- VIDEO_END -->
+</ul></div></section>
+</main>
+<footer class="footer"><div class="wrap"><a class="logo" href="#inicio"><span class="dot" aria-hidden="true"></span>KREATIVA</a><p>Presentación del proyecto</p></div></footer>
+</body>
+</html>
